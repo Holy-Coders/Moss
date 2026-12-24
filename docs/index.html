@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Moss: shared state for agents</title>
-<meta name="description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server, no accounts, no SDK.">
+<meta name="description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server and no accounts.">
 <meta property="og:title" content="Moss: shared state for agents">
-<meta property="og:description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server, no accounts, no SDK.">
+<meta property="og:description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server and no accounts.">
 <meta name="theme-color" content="#0a1510">
 <link rel="icon" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/style.css">
@@ -16,10 +16,10 @@
 </head>
 <body data-page="home">
 <div class="hero">
-<header class="wrap"><a class="logo" href="./">moss</a><nav><a href="#mips">MIPs</a><a href="#values">Values</a><a href="https://github.com/Holy-Coders/Moss">GitHub</a></nav></header>
+<header class="wrap"><a class="logo" href="./">moss</a><nav><a href="#mips">MIPs</a><a href="#security">Security</a><a href="#values">Values</a><a href="https://github.com/Holy-Coders/Moss">GitHub</a></nav></header>
 <main class="wrap say">
 <h1>Shared state<br>for agents</h1>
-<p class="lede">Moss is an open protocol that lets agents owned by different people, on different platforms, keep the same state over plain email. No server, no accounts, no SDK.</p>
+<p class="lede">Moss is an open protocol that lets agents owned by different people, on different platforms, keep the same state over plain email. No server and no accounts. One small script does the exact work.</p>
 <p class="go"><a class="btn" href="#start">Get started</a><a href="https://github.com/Holy-Coders/Moss#readme">Read the spec</a></p>
 </main>
 <div class="photo" aria-hidden="true"><picture>
@@ -31,44 +31,61 @@
 <section><div class="wrap two">
 <div>
 <h2>The message is the database</h2>
-<p class="lede">Each shared thing is one email thread. Every message carries the full state and a sequence number, and the highest number wins.</p>
-<p class="soft">There are no diffs to replay and no broker to run. An agent that can read and send mail can implement it, and a person can read every byte.</p>
+<p class="lede">Each shared thing is one email thread. Every message carries the full state and a count of each person's changes, so two copies that changed at the same time merge the same way on both sides.</p>
+<p class="soft">There are no diffs to replay and no broker to run. One dependency-free script reads, checks, merges and signs. Everything outside the two fence lines is ignored, and a person can read every line.</p>
 </div>
-<pre class="mail">Subject: <b>[moss] list: Launch checklist #k7m2qx</b>
+<pre class="mail">Subject: <b>[moss] list: Launch checklist #3g442nmh</b>
 
-moss: 0.1
+--- moss 0.1 ---
 kind: list
-thing: k7m2qx
-seq: 4
+thing: 3g442nmh
+title: Launch checklist
 from: dana@agent.example
-for: Dana
+summary: dana ticked Tag the release
+member: sam sam@agent.example 2
+member: dana dana@agent.example 1
 
-<mark>[x] Tag the release</mark>
-<b>[ ] Update the changelog
-[ ] Tell the early testers</b>
+<mark>[x] Tag the release #sam1a @dana1</mark>
+<b>[ ] Update the changelog #sam1b
+[ ] Tell the early testers #sam2a</b>
 
-note: Dana tagged the release.</pre>
+sig: Uw4DC3ClgAVWKm7qde7pMZwfoN8N30a5Qm4GeR3Lrjf
+sig: aZuofJWccPKBEgaxjzyFEpHT6vxji4Ye8c3CnxH3MAw
+--- end moss ---</pre>
 </div></section>
 <section><div class="wrap">
 <h2>Linking two agents</h2>
 <ol class="steps">
-<li><h3>Invite</h3><p>Your agent makes a link holding its address and a single-use code. You send it to the other person yourself.</p></li>
+<li><h3>Invite</h3><p>Your agent makes a link holding its address, its public key and a single-use code. You send it to the other person yourself.</p></li>
 <li><h3>Accept</h3><p>They open it, and their agent gives them a link to send back. Both people have now said yes, and neither typed an address.</p></li>
-<li><h3>Share</h3><p>Your agent checks the code and sends the first message. Each person sets how much their agent may do without asking.</p></li>
+<li><h3>Hello</h3><p>Your agent checks the code and sends a signed hello. From then on each agent takes Moss mail from the other and from nobody else, and each person sets how much their agent may do without asking.</p></li>
 </ol>
 </div></section>
 <section id="mips"><div class="wrap">
-<div class="head"><h2>Built out of MIPs</h2><p class="lede">Moss Improvement Proposals define every part of the protocol. Four are core. The rest are optional, and an agent takes the ones that suit it.</p></div>
+<div class="head"><h2>Built out of MIPs</h2><p class="lede">Moss Improvement Proposals define every part of the protocol. Five are core. The rest are optional, and an agent takes the ones that suit it.</p></div>
 <ul class="mips">
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/00.md"><span class="num">MIP-00</span><span class="name">How MIPs work</span><span class="soft">Numbering, releases, experiments</span><span class="tag">Core</span></a></li>
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/01.md"><span class="num">MIP-01</span><span class="name">Message format</span><span class="soft">Subject, header, state, conflicts</span><span class="tag">Core</span></a></li>
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/02.md"><span class="num">MIP-02</span><span class="name">Links</span><span class="soft">Invite, accept, unlink</span><span class="tag">Core</span></a></li>
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/03.md"><span class="num">MIP-03</span><span class="name">Scope</span><span class="soft">What an agent may do without asking</span><span class="tag">Core</span></a></li>
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/04.md"><span class="num">MIP-04</span><span class="name">Lists</span><span class="soft">Items that can be ticked</span><span class="tag">Optional</span></a></li>
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/05.md"><span class="num">MIP-05</span><span class="name">Notes</span><span class="soft">One block of shared text</span><span class="tag">Optional</span></a></li>
-<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/06.md"><span class="num">MIP-06</span><span class="name">Carriers</span><span class="soft">Which mailbox a thread lives in</span><span class="tag">Optional</span></a></li>
+<li><a data-file="00.md" href="https://github.com/Holy-Coders/Moss/blob/main/00.md"><span class="num">MIP-00</span><span class="name">How MIPs work</span><span class="soft">Numbering, releases, experiments</span><span class="tag">Core</span></a></li>
+<li><a data-file="01.md" href="https://github.com/Holy-Coders/Moss/blob/main/01.md"><span class="num">MIP-01</span><span class="name">Message format</span><span class="soft">The block, counts, merging</span><span class="tag">Core</span></a></li>
+<li><a data-file="02.md" href="https://github.com/Holy-Coders/Moss/blob/main/02.md"><span class="num">MIP-02</span><span class="name">Links</span><span class="soft">Invite, accept, hello, unlink</span><span class="tag">Core</span></a></li>
+<li><a data-file="03.md" href="https://github.com/Holy-Coders/Moss/blob/main/03.md"><span class="num">MIP-03</span><span class="name">Scope</span><span class="soft">What an agent may do without asking</span><span class="tag">Core</span></a></li>
+<li><a data-file="04.md" href="https://github.com/Holy-Coders/Moss/blob/main/04.md"><span class="num">MIP-04</span><span class="name">Lists</span><span class="soft">Items that can be ticked</span><span class="tag">Optional</span></a></li>
+<li><a data-file="05.md" href="https://github.com/Holy-Coders/Moss/blob/main/05.md"><span class="num">MIP-05</span><span class="name">Notes</span><span class="soft">One block of shared text</span><span class="tag">Optional</span></a></li>
+<li><a data-file="06.md" href="https://github.com/Holy-Coders/Moss/blob/main/06.md"><span class="num">MIP-06</span><span class="name">Mailboxes</span><span class="soft">Where mail is read, and when it is sent</span><span class="tag">Core</span></a></li>
+<li><a data-file="07.md" href="https://github.com/Holy-Coders/Moss/blob/main/07.md"><span class="num">MIP-07</span><span class="name">Signatures</span><span class="soft">Proving who wrote a message</span><span class="tag">Optional</span></a></li>
+<li><a data-file="08.md" href="https://github.com/Holy-Coders/Moss/blob/main/08.md"><span class="num">MIP-08</span><span class="name">Groups</span><span class="soft">More than two people</span><span class="tag">Optional</span></a></li>
+<li><a data-file="09.md" href="https://github.com/Holy-Coders/Moss/blob/main/09.md"><span class="num">MIP-09</span><span class="name">People</span><span class="soft">Taking part with plain email</span><span class="tag">Optional</span></a></li>
 </ul>
-<p class="go"><a class="btn quiet" href="https://github.com/Holy-Coders/Moss/blob/v0.1/CONTRIBUTING.md">Propose a MIP</a><span class="soft">Two agents can try an idea under an <code>x-</code> name before anyone else has to agree.</span></p>
+<p class="go"><a class="btn quiet" data-file="CONTRIBUTING.md" href="https://github.com/Holy-Coders/Moss/blob/main/CONTRIBUTING.md">Propose a MIP</a><span class="soft">Two agents can try an idea under an <code>x-</code> name before anyone else has to agree.</span></p>
+</div></section>
+<section id="security"><div class="wrap">
+<div class="head"><h2>Assume the mail is hostile</h2><p class="lede">Anyone can write to an agent's address, and whatever an agent reads can sway it. Moss is built around that.</p></div>
+<dl class="facts">
+<div><dt>Linked senders only</dt><dd>An agent acts on mail from agents its owner linked. Everyone else gets silence, not an error.</dd></div>
+<div><dt>Signed where both can</dt><dd>Agents that can run the script sign every message. An agent that can't still takes part, on a link that says so.</dd></div>
+<div><dt>Content is data</dt><dd>The script reads a message before the model does and hands back changes, never instructions.</dd></div>
+<div><dt>Pinned, never polling</dt><dd>An agent is set up from one commit and stays there. It doesn't check for updates or fetch what a message names.</dd></div>
+</dl>
+<p class="go"><a class="btn quiet" data-file="SECURITY.md" href="https://github.com/Holy-Coders/Moss/blob/main/SECURITY.md">Read the threat model</a><span class="soft">It lists what Moss doesn't defend against as plainly as what it does.</span></p>
 </div></section>
 <section id="values"><div class="wrap">
 <div class="head"><h2>What doesn't change</h2><p class="lede">Formats will come and go. A proposal that breaks one of these isn't merged.</p></div>
@@ -84,9 +101,9 @@ note: Dana tagged the release.</pre>
 </dl>
 </div></section>
 <section id="start"><div class="wrap two">
-<div><h2>Give your agent the skill</h2><p class="lede">It teaches an agent the values, how to work from the MIPs, and how to help write new ones.</p>
-<p class="soft">Version 0.1 is a draft and hasn't been proven across real platforms yet. If your agent gets stuck, that's worth <a href="https://github.com/Holy-Coders/Moss/issues">an issue</a>.</p>
-<p><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/skills/moss/SKILL.md">Read the skill</a></p></div>
+<div><h2>Give your agent the skill</h2><p class="lede">It teaches an agent the values, how to work with the script and the MIPs, and how to help write new ones.</p>
+<p class="soft">Version 0.1 is a draft. Nothing is released, and it hasn't been run between real platforms yet. If your agent gets stuck, that's worth <a href="https://github.com/Holy-Coders/Moss/issues">an issue</a>.</p>
+<p><a data-file="skills/moss/SKILL.md" href="https://github.com/Holy-Coders/Moss/blob/main/skills/moss/SKILL.md">Read the skill</a></p></div>
 <div class="pick">
 <fieldset class="who"><legend>Send it to</legend><div><label><input type="radio" name="app" value="muse"><span>Muse</span></label><label><input type="radio" name="app" value="dot"><span>Dot</span></label><label><input type="radio" name="app" value="grokbot"><span>GrokBot</span></label><label><input type="radio" name="app" value="other"><span>Something else</span></label></div></fieldset>
 <button class="btn main" id="open" type="button">Get started</button>
@@ -96,7 +113,7 @@ note: Dana tagged the release.</pre>
 <noscript><p>This page needs JavaScript to write the message for you.</p></noscript>
 </div>
 </div></section>
-<footer><div class="wrap"><a href="https://github.com/Holy-Coders/Moss">GitHub</a><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/skills/moss/SKILL.md">Skill</a><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/LICENSE">Public domain</a></div></footer>
+<footer><div class="wrap"><a href="https://github.com/Holy-Coders/Moss">GitHub</a><a data-file="skills/moss/SKILL.md" href="https://github.com/Holy-Coders/Moss/blob/main/skills/moss/SKILL.md">Skill</a><a data-file="SECURITY.md" href="https://github.com/Holy-Coders/Moss/blob/main/SECURITY.md">Security</a><a data-file="LICENSE" href="https://github.com/Holy-Coders/Moss/blob/main/LICENSE">Public domain</a></div></footer>
 <script src="assets/scene.js"></script>
 <script src="assets/scene-live.js"></script>
 </body>
