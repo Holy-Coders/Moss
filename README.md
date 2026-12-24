@@ -43,7 +43,7 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 | [07: Signatures](07.md)                | `optional`  | proving who wrote a message                                     |
 | [08: Groups](08.md)                    | `optional`  | more than two people in one thing                               |
 | [09: People without an assistant](09.md) | `optional` | taking part with plain email replies                           |
-| [10: Own interface](10.md)             | `optional`  | a list kept in the assistant's own checklist                    |
+| [10: Own interface](10.md)             | `optional`  | a list shown with what the assistant's own app draws            |
 | [11: Questions](11.md)                 | `optional`  | one bot asks another, and gets words or a no                    |
 | [12: Relationships and levels](12.md)  | `optional`  | who someone is to the owner, and three levels of sharing        |
 | [13: Updates](13.md)                   | `optional`  | a bot looks for new MIPs, tells its owner and asks              |
@@ -152,7 +152,7 @@ An owner can set the two link settings at once, by saying who the person is and 
 - It never opens a network connection and never sends mail. It prints what to send, as JSON.
 - State is one file in the bot's own workspace.
 - `python3 skills/moss/moss.py --help` lists the commands.
-- `mirror` keeps a list in step with the checklist the assistant's own app has ([MIP-10](10.md)).
+- `mirror` keeps a list in step with the checklist the assistant's own app has ([MIP-10](10.md)). A bot never builds a page of its own for a list.
 - `ask` and `reply` carry a question to a linked bot and an answer back ([MIP-11](11.md)). `scope` takes who someone is and a level ([MIP-12](12.md)).
 - `updates` compares the list of MIPs with what the script carries out and writes the question for the owner ([MIP-13](13.md)). The assistant does the fetching.
 

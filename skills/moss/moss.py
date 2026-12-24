@@ -48,7 +48,7 @@ RELATIONS = {"partner": ("topics", ["home", "family", "children", "calendar", "s
              "coworker": ("approved", ["work", "calendar"]),
              "other": ("approved", [])}
 # MIP-13: the MIPs this file carries out and the revision of each, as in mips.json in the repository.
-HAS = {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1}
+HAS = {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 2, 11: 1, 12: 1, 13: 1}
 HOME = "https://raw.githubusercontent.com/Holy-Coders/Moss/"
 FILES = ("skills/moss/moss.py", "skills/moss/SKILL.md")
 LOOK_EVERY = 7 * 24 * 3600
