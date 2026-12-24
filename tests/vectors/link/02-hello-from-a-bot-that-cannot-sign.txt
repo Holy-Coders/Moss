@@ -1,0 +1,6 @@
+--- moss 0.1 ---
+kind: hello
+thing: yfuxth5i
+from: dana@muse.example
+code: khdiruq5bzj62eye
+--- end moss ---

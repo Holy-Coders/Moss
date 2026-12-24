@@ -1,0 +1,39 @@
+{
+ "reader": "sam@dotmail.example",
+ "sender": "dana@muse.example",
+ "invite": [
+  "moss invite",
+  "from: sam@dotmail.example",
+  "for: Sam",
+  "code: khdiruq5bzj62eye",
+  "key: iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+  "share: Groceries"
+ ],
+ "note": "Each file is a mail body from the sender. The reader made the invite above and has heard nothing else.",
+ "files": {
+  "01-hello-answering-an-invite.txt": {
+   "expect": "held",
+   "why": "the invited bot's first mail: the owner is asked"
+  },
+  "02-hello-from-a-bot-that-cannot-sign.txt": {
+   "expect": "held",
+   "why": "no key and no signature: the owner is asked, and told"
+  },
+  "03-hello-with-another-key.txt": {
+   "expect": "ignored",
+   "why": "the signature does not fit the key in the message"
+  },
+  "04-hello-with-a-fallback-added.txt": {
+   "expect": "ignored",
+   "why": "a line was added after signing"
+  },
+  "05-hello-with-a-code-nobody-made.txt": {
+   "expect": "ignored",
+   "why": "the code is not one this bot made"
+  },
+  "06-hello-signature-without-a-key.txt": {
+   "expect": "ignored",
+   "why": "a signature nothing can check"
+  }
+ }
+}
