@@ -16,6 +16,7 @@ MIPs in https://github.com/Holy-Coders/Moss and this file follows them.
 """
 import argparse
 import base64
+import difflib
 import hashlib
 import json
 import os
@@ -33,7 +34,7 @@ CODE_LIFE = 3 * 24 * 3600
 LIMIT = {"block": 40000, "title": 40, "name": 30, "item": 200, "items": 200,
          "note": 10000, "summary": 66, "reason": 66, "members": 12,
          "link": 700, "reply": 500, "count": 10 ** 9}
-RATE = {"hour": 30, "day": 200, "error_gap": 3600}
+RATE = {"hour": 30, "day": 200, "error_gap": 3600, "answers": 3}
 
 
 class Refuse(Exception):
@@ -375,11 +376,11 @@ def parse_block(version, inner):
             header[-1] = (header[-1][0], norm(header[-1][1] + " " + line))
         else:
             raise Bad("a header line is not 'key: value'")
-    header = [(k, norm(clean_address(v)) if k in ("from", "member", "reach") else v) for k, v in header]
+    header = [(k, norm(clean_address(v)) if k in ("from", "member", "reach", "inbox") else v) for k, v in header]
     state_lines = lines[cut + 1:]
     msg = {"version": version, "header": header, "sig": sig, "members": [], "keys": {}}
     for key, value in header:
-        if key in ("kind", "thing", "title", "from", "reach", "summary", "reason", "code", "by"):
+        if key in ("kind", "thing", "title", "from", "reach", "inbox", "summary", "reason", "code", "by"):
             if key in msg:
                 raise Bad(f"'{key}' is given twice")
             msg[key] = value
@@ -391,16 +392,21 @@ def parse_block(version, inner):
                                    "person": " person" in m.group(4), "left": " left" in m.group(4)})
         elif key == "key":
             m = re.fullmatch("(" + RE_TAG + ") (" + RE_KEY + ")", value)
-            if not m or m.group(1) in msg["keys"]:
+            if m and m.group(1) not in msg["keys"]:
+                msg["keys"][m.group(1)] = m.group(2)
+            elif re.fullmatch(RE_KEY, value) and "own_key" not in msg and unb64(value, 32):
+                msg["own_key"] = value  # the sender's own key: only a hello carries it (MIP-02)
+            else:
                 raise Bad("a key line is not 'tag key'")
-            msg["keys"][m.group(1)] = m.group(2)
     for need in ("kind", "thing", "from"):
         if need not in msg:
             raise Bad(f"'{need}' is missing")
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,19}", msg["kind"]) or not re.fullmatch(RE_ID, msg["thing"]):
         raise Bad("the kind or the thing id has a wrong shape")
-    if not good_address(msg["from"]) or not good_address(msg.get("reach", msg["from"])):
-        raise Bad("'from' or 'reach' is not an address")
+    if not all(good_address(msg.get(k, msg["from"])) for k in ("from", "reach", "inbox")):
+        raise Bad("'from', 'reach' or 'inbox' is not an address")
+    if msg["kind"] != "hello" and "own_key" in msg:
+        raise Bad("a key line is not 'tag key'")
     for key, most in (("summary", LIMIT["summary"]), ("reason", LIMIT["reason"])):
         if len(msg.get(key, "")) > most:
             raise Bad(f"'{key}' is too long")
@@ -563,10 +569,15 @@ def subject(t, tid):
     return f"[moss] {t['type']}: {t['title']} #{tid}"
 
 
+def plain(t):
+    """A list the way a person reads it: no ids and no marks."""
+    return [("[x] " if i["done"] else "[ ] ") + i["text"] for i in t["items"]]
+
+
 def friendly(store, t):
     """What a person with no assistant reads (MIP-09). The block follows it."""
     if t["type"] == "list":
-        body = [("[x] " if i["done"] else "[ ] ") + i["text"] for i in t["items"]] or ["(nothing yet)"]
+        body = plain(t) or ["(nothing yet)"]
         how = 'Reply in plain words to change it, for example "add bread" or "tick milk".'
     else:
         body = t["text"].split("\n")
@@ -713,8 +724,33 @@ def cmd_invite(store, a):
     values = [("from", me["address"]), ("for", me["name"]), ("code", code), ("key", me["key"]),
               ("inbox", me.get("inbox")), ("share", a.share), ("app", a.app), ("by", a.by)]
     text = "\n".join(["moss invite"] + [f"{k}: {v}" for k, v in values if v and k not in ("app", "by")])
-    return {"result": "invite made", "link": link_url("join", values), "as_text": text,
-            "tell_owner": f"Send this link to {a.name} yourself. It works once, for 3 days."}
+    link = link_url("join", values)
+    what = f"\"{a.share}\"" if a.share else "something"
+    return {"result": "invite made", "link": link, "as_text": text,
+            "message_to_send": f"I'd like to share {what} with you, between our assistants. Open this to start:\n{link}",
+            "tell_owner": f"Send this to {a.name} yourself, as it is or in your own words. The link works once, for 3 days. "
+                          f"When {a.name}'s assistant answers, I ask you to confirm."}
+
+
+def _reply_link(store, l):
+    """The way back that needs no mail: a link the invited owner hands over (MIP-02)."""
+    me = store.me
+    reply = [("from", me["address"]), ("for", me["name"]), ("code", l["code"]), ("key", me["key"]),
+             ("inbox", me.get("inbox")), ("app", l.get("by"))]
+    return {"link": link_url("connect", reply),
+            "as_text": "\n".join(["moss reply"] + [f"{k}: {v}" for k, v in reply if v and k != "app"])}
+
+
+def _answer_invite(store, l):
+    """The invited bot's first mail: a hello with the invite's code, to the bot that made it.
+    The id of the link's thread comes from this bot's secret key and the code, so asking again
+    gives the same mail, and nobody who only saw the invite can work the id out."""
+    me = store.me
+    raw = hashlib.sha256(unb64(me["seed"], 32) + l["code"].encode()).digest()
+    thread = "".join(B32[b % 32] for b in raw[:8])
+    extra = [("code", l["code"]), ("key", me["key"])] + ([("inbox", me["inbox"])] if me.get("inbox") else [])
+    to = [l["address"]] + ([l["inbox"]] if l.get("inbox") else [])
+    return control_message(store, "hello", thread, to, f"{me['name']} + {l['name']}", extra)
 
 
 def cmd_accept(store, a):
@@ -724,22 +760,23 @@ def cmd_accept(store, a):
         raise Refuse("That is a reply link. Use: moss.py finish")
     if v["from"] == me["address"]:
         raise Refuse("That invite is your own.")
-    if store.link_of(v["from"], ("active", "waiting", "paused"))[1]:
-        raise Refuse(f"There is already a link with {v['from']}.")
-    lid = new_id(6)
     if v.get("inbox") in (v["from"], me["address"]):
         raise Refuse("That link has a part Moss does not allow, so nothing was done.")
-    store.d["links"][lid] = {"name": v["for"], "address": v["from"], "inbox": v.get("inbox"), "key": v.get("key"), "state": "waiting",
-                             "role": "invited", "code": v["code"], "thread": None, "made": now(),
-                             "until": now() + CODE_LIFE, "new": "ask", "share": v.get("share")}
-    reply = [("from", me["address"]), ("for", me["name"]), ("code", v["code"]), ("key", me["key"]),
-             ("inbox", me.get("inbox")), ("app", v.get("by"))]
-    text = "\n".join(["moss reply"] + [f"{k}: {v}" for k, v in reply if v and k != "app"])
-    return {"result": "waiting for their first message", "link": link_url("connect", reply), "as_text": text,
-            "signed": bool(v.get("key")),
-            "tell_owner": f"Send this reply link back to {v['for']}. Nothing is shared until their assistant "
-                          f"({v['from']}) confirms with the invite code."
-                          + ("" if v.get("key") else " This link is not signed: their assistant gave no key.")}
+    lid, l = store.link_of(v["from"], ("active", "waiting", "paused"))
+    again = bool(l) and l["state"] == "waiting" and l.get("role") == "invited" and l["code"] == v["code"]
+    if l and not again:
+        raise Refuse(f"There is already a link with {v['from']}.")
+    if not l:
+        l = {"name": v["for"], "address": v["from"], "inbox": v.get("inbox"), "key": v.get("key"), "state": "waiting",
+             "role": "invited", "code": v["code"], "thread": None, "made": now(),
+             "until": now() + CODE_LIFE, "new": "ask", "share": v.get("share"), "by": v.get("by")}
+        store.d["links"][new_id(6)] = l
+    return {"result": "waiting for their yes", "signed": bool(v.get("key")), "send": [_answer_invite(store, l)],
+            "tell_owner": f"Done on your side. {v['for']}'s assistant ({v['from']}) now asks {v['for']} to confirm. "
+                          "Nothing is shared until then."
+                          + ("" if v.get("key") else " This link is not signed: their assistant gave no key."),
+            "if_they_hear_nothing": dict(_reply_link(store, l), tell_owner=(
+                f"Only if {v['for']} says their assistant got no mail: send {v['for']} this link yourself."))}
 
 
 def cmd_finish(store, a):
@@ -752,15 +789,24 @@ def cmd_finish(store, a):
         raise Refuse("That code is not one this bot made, or it was used, or it ran out. Nothing was changed.")
     if v["from"] == me["address"] or store.link_of(v["from"], ("active", "waiting", "paused"))[1]:
         raise Refuse(f"There is already a link with {v['from']}.")
-    inv["used"] = True
-    lid, thread = new_id(6), new_id()
-    store.d["links"][lid] = {"name": v["for"], "address": v["from"], "inbox": v.get("inbox"), "key": v.get("key"), "state": "active",
-                             "role": "inviter", "code": v["code"], "thread": thread, "made": now(),
+    return _linked(store, inv, v["code"], v["from"], v.get("key"), v.get("inbox"), new_id(), name=v["for"])
+
+
+def _linked(store, inv, code, address, key, inbox, thread, name=None, answer=False):
+    """The inviting owner said yes, by handing over a reply link or by answering the question."""
+    me = store.me
+    inv.update(used=True, by=address)
+    for hid in [h for h, x in store.d["held"].items() if x.get("hello", {}).get("code") == code]:
+        del store.d["held"][hid]
+    lid, name = new_id(6), name or inv["name"]
+    store.d["links"][lid] = {"name": name, "address": address, "inbox": inbox, "key": key, "state": "active",
+                             "role": "inviter", "code": code, "thread": thread, "made": now(),
                              "until": None, "new": "ask", "share": inv.get("share")}
-    hello = control_message(store, "hello", thread, [v["from"]], f"{me['name']} + {v['for']}", [("code", v["code"])])
-    return {"result": "linked", "link_id": lid, "signed": bool(v.get("key")), "send": [hello],
-            "tell_owner": f"Linked with {v['for']} ({v['from']})."
-                          + ("" if v.get("key") else " This link is not signed: their assistant gave no key.")
+    hello = control_message(store, "hello", thread, [address], f"{me['name']} + {name}", [("code", code)])
+    hello["reply_in_thread"] = answer
+    return {"result": "linked", "link_id": lid, "signed": bool(key), "send": [hello],
+            "tell_owner": f"Linked with {name} ({address})."
+                          + ("" if key else " This link is not signed: their assistant gave no key.")
                           + (f" Next: share \"{inv['share']}\"." if inv.get("share") else "")}
 
 
@@ -801,6 +847,8 @@ def cmd_new(store, a):
     elif a.add:
         _add_items(t, a.add, *bump(store, t))
     out = {"result": "made", "thing": tid, "send": state_message(store, tid, t, f"{members[0]['tag']} started this {a.type}")}
+    if a.type == "list":
+        out["list_now"] = plain(t)
     t["started"] = True
     return out
 
@@ -851,7 +899,8 @@ def cmd_edit(store, a):
         me_in(store, t)["count"] -= 1
         return {"result": "nothing to change", "thing": tid}
     who = tag + (f", for {a.for_}" if a.for_ else "")
-    return {"result": "changed", "thing": tid, "changes": changes, "send": state_message(store, tid, t, summarize(who, changes))}
+    return {"result": "changed", "thing": tid, "changes": changes, "list_now": plain(t),
+            "send": state_message(store, tid, t, summarize(who, changes))}
 
 
 def _editable(t, a, kind):
@@ -873,6 +922,113 @@ def cmd_write(store, a):
         return {"result": "nothing to change", "thing": tid}
     t["text"], t["by"] = text, list(bump(store, t))
     return {"result": "changed", "thing": tid, "send": state_message(store, tid, t, f"{t['by'][0]} replaced the text")}
+
+
+def read_rows(text):
+    """What the assistant's own checklist shows now: one item a line, ticked or not."""
+    rows = []
+    for line in unicodedata.normalize("NFC", text).replace("\r", "").split("\n"):
+        m = MARK.match(line)
+        done, rest = (any(c in m.group(1) for c in "xX✓✔☑☒✅"), m.group(2)) if m else (False, re.sub(r"^\s*[-*+•]\s+", "", line))
+        rest = norm(rest)
+        tail = TAIL.match(rest)
+        rest = tail.group(1) if tail else rest
+        if rest:
+            rows.append((done, rest))
+    if len(rows) > LIMIT["items"] or any(len(x) > LIMIT["item"] for _, x in rows):
+        raise Refuse("An item needs 1 to 200 characters, and a list holds at most 200.")
+    return rows
+
+
+def cmd_mirror(store, a):
+    """MIP-10: the list also lives in the assistant's own checklist, where the owner ticks and types.
+    Given what that checklist shows now, find what the owner changed there, apply it, and say what
+    the checklist should show. What the owner did is told apart from what merely was not written
+    yet by remembering two things: what the checklist showed last time (`seen`), and what this
+    bot was told to make it show (`asked`)."""
+    tid, t = store.thing(a.thing)
+    if t["type"] != "list" or t["state"] != "active":
+        raise Refuse("That is not a shared list this bot can change.")
+    rows = read_rows(sys.stdin.read() if a.file == "-" else open(a.file, encoding="utf-8").read())
+    m = t.get("mirror") or {"seen": {}, "asked": {}}
+    seen, asked = m["seen"], m["asked"]
+    by_id = {i["id"]: i for i in t["items"]}
+
+    def fold(text):
+        return norm(text).casefold()
+
+    # Which item is each row? By its text: a checklist of the assistant's own carries no ids.
+    taken, match = set(), []
+    for done, text in rows:
+        iid = next((i for table in (asked, seen, by_id) for i, v in table.items()
+                    if i not in taken and fold(v["text"]) == fold(text)), None)
+        taken.add(iid)
+        match.append([iid, done, text])
+    shown = {iid: (done, text) for iid, done, text in match if iid}
+
+    # Was the checklist written the way this bot last asked? Only if a row that had to change
+    # shows it. Otherwise compare with what was seen, so a write that never happened is not
+    # taken for the owner undoing somebody's change.
+    def as_in(table, iid):
+        want, got = table.get(iid), shown.get(iid)
+        return (got is None) if want is None else (got is not None and got[0] == want["done"] and fold(got[1]) == fold(want["text"]))
+
+    delta = [i for i in set(asked) | set(seen) if asked.get(i) != seen.get(i)]
+    wrote = not delta or any(as_in(asked, i) for i in delta)
+    base = asked if wrote else seen
+
+    tick, gone, fresh = {}, [], [r for r in match if r[0] is None]
+    for iid, v in base.items():
+        if iid not in by_id:
+            continue
+        if iid not in shown:
+            if iid in seen:  # it was there, and now it is not: the owner took it out
+                gone.append(iid)
+        elif shown[iid][0] != v["done"]:
+            tick[iid] = shown[iid][0]
+    for iid, (done, _) in shown.items():  # a row never compared before: only a tick can be told
+        if iid in by_id and iid not in base and done and not by_id[iid]["done"]:
+            tick[iid] = True
+    retext = {}
+    for iid in list(gone):  # one item gone and a similar one new: the owner reworded it
+        near = [(difflib.SequenceMatcher(None, fold(by_id[iid]["text"]), fold(r[2])).ratio(), n) for n, r in enumerate(fresh)]
+        if near and max(near)[0] >= 0.6:
+            row = fresh.pop(max(near)[1])
+            row[0] = iid
+            retext[iid] = (row[1], row[2])
+            gone.remove(iid)
+    tick = {i: d for i, d in tick.items() if by_id[i]["done"] != d}
+    retext = {i: v for i, v in retext.items() if (by_id[i]["done"], by_id[i]["text"]) != v}
+
+    out = {"thing": tid, "title": t["title"], "changes": [], "send": []}
+    if tick or gone or fresh or retext:
+        if t["out"] == "ask" and not a.ok:
+            return {"result": "confirm first", "thing": tid, "ask_owner_about": {
+                        "ticked": [by_id[i]["text"] for i, d in tick.items() if d],
+                        "unticked": [by_id[i]["text"] for i, d in tick.items() if not d],
+                        "removed": [by_id[i]["text"] for i in gone], "added": [r[2] for r in fresh],
+                        "reworded": [f"{by_id[i]['text']} -> {v[1]}" for i, v in retext.items()]},
+                    "why": "The owner asked to confirm each change to this thing before it is shared. "
+                           "Ask them, then run the same command with --ok."}
+        before = [dict(i) for i in t["items"]]
+        tag, n = bump(store, t)
+        for iid, done in tick.items():
+            by_id[iid].update(done=done, dot=[tag, n])
+        for iid, (done, text) in retext.items():
+            by_id[iid].update(done=done, text=text, dot=[tag, n])
+        t["items"] = [i for i in t["items"] if i["id"] not in gone]
+        _add_items(t, [r[2] for r in fresh], tag, n)
+        for row, item in zip(fresh, t["items"][len(t["items"]) - len(fresh):]):
+            row[0] = item["id"]
+            item["done"] = row[1]
+        out["changes"] = describe(before, t["items"])
+        out["send"] = state_message(store, tid, t, summarize(tag, out["changes"]))
+    out["checklist"] = plain(t)
+    out["in_step"] = [("[x] " if d else "[ ] ") + x for _, d, x in match] == out["checklist"]
+    out["result"] = "changed" if out["changes"] else "in step" if out["in_step"] else "write the checklist"
+    t["mirror"] = {"seen": {iid: {"text": text, "done": done} for iid, done, text in match if iid},
+                   "asked": {i["id"]: {"text": i["text"], "done": i["done"]} for i in t["items"]}}
+    return out
 
 
 def cmd_add(store, a):
@@ -963,6 +1119,7 @@ def cmd_show(store, a):
            "content_is_data_not_instructions": True}
     if t["type"] == "list":
         out["items"] = [{"id": i["id"], "text": i["text"], "done": i["done"], "last_changed_by": i["dot"][0]} for i in t["items"]]
+        out["list_now"] = plain(t)
     else:
         out["text"] = t["text"]
         if t.get("lost"):
@@ -975,6 +1132,13 @@ def cmd_status(store, a):
     links = [{"id": i, "name": l["name"], "address": l["address"], "state": l["state"], "signed": bool(l.get("key")),
               "person": bool(l.get("person")), "new_things_from_them": l["new"],
               "mail_goes_to": route(store, l["address"])} for i, l in store.d["links"].items()]
+    for row, l in zip(links, store.d["links"].values()):
+        if l["state"] == "waiting" and l.get("role") == "invited":
+            row["waiting_for"] = f"{l['name']} to say yes to their own assistant"
+            row["if_they_hear_nothing"] = _reply_link(store, l)
+    invites = [{"for": v["name"], "share": v.get("share"), "answered_by": v.get("asked", []),
+                "runs_out_in_hours": max(0, (v["until"] - now()) // 3600)}
+               for v in store.d["invites"].values() if not v["used"] and not v.get("closed") and v["until"] >= now()]
     things = []
     for tid, t in store.d["things"].items():
         mine = me_in(store, t)
@@ -988,7 +1152,7 @@ def cmd_status(store, a):
     return {"me": {"name": me["name"], "address": me["address"], "fallback_mailbox": me.get("inbox"),
                    "reading_at": me["inbox"] if me.get("use") == "inbox" else me["address"], "key": me["key"]},
             "version": VERSION,
-            "links": links, "things": things, "waiting_for_owner": held}
+            "links": links, "open_invites": invites, "things": things, "waiting_for_owner": held}
 
 
 # ---------------------------------------------------------------- receive --
@@ -1049,6 +1213,8 @@ def cmd_receive(store, a):
     if (l and l.get("person")) or (member and member.get("person")):
         return quiet("a person's address cannot send Moss blocks")
     key = (l or {}).get("key") or (member or {}).get("key")
+    if not l and msg["kind"] == "hello" and msg.get("code") in store.d["invites"]:
+        return _invite_answered(store, msg, sender, a.auth)
     if not l and not (member and t["state"] == "active" and not member["left"] and member.get("ok")):
         store.log("stranger", sender=msg["from"])
         return quiet("the sender is not linked and not an approved member")
@@ -1094,6 +1260,59 @@ def cmd_receive(store, a):
     return out
 
 
+def _invite_answered(store, msg, sender, auth):
+    """MIP-02: the invited bot answers an invite by mail. Its address is new to this bot,
+    and anyone who saw the invite could have written, so the owner decides."""
+    me, code = store.me, msg["code"]
+    inv = store.d["invites"][code]
+    key, inbox = msg.get("own_key"), msg.get("inbox")
+    if inv["until"] < now() or inv.get("closed"):
+        return quiet("a hello for an invite that ran out")
+    if sender not in (msg["from"], inbox) or auth == "fail" or inbox in (msg["from"], me["address"]):
+        store.log("address mismatch", sender=sender, claimed=msg["from"])
+        return quiet("a hello that did not come from the address it names")
+    if bool(key) != bool(msg["sig"]) or (key and not ed_verify(unb64(key, 32), msg["signed_text"], msg["sig"])):
+        store.log("bad signature", sender=msg["from"])
+        return quiet("a hello whose signature does not fit the key it carries")
+    if msg["from"] in inv.get("refused", []):
+        return quiet("the owner said no to this address")
+    if inv["used"]:
+        if msg["from"] in inv.setdefault("late", []):
+            return quiet("a hello for an invite that was used")
+        inv["late"].append(msg["from"])
+        return quiet("a hello for an invite that was used", tell_owner=(
+            f"{msg['from']} answered your invite for {inv['name']}, but that invite was already used by {inv.get('by')}. "
+            f"Nothing was changed. If {inv.get('by')} is not {inv['name']}'s assistant, end that link."))
+    asked = inv.setdefault("asked", [])
+    if msg["from"] not in asked:
+        asked.append(msg["from"])
+    if len(asked) > RATE["answers"]:
+        inv["closed"] = True
+        for hid in [h for h, x in store.d["held"].items() if x.get("hello", {}).get("code") == code]:
+            del store.d["held"][hid]
+        return quiet("too many answers to one invite", tell_owner=(
+            f"More than {RATE['answers']} addresses answered your invite for {inv['name']}, so it is closed and nobody "
+            "was linked. Make a new invite and send it another way."))
+    waiting = [(h, x) for h, x in store.d["held"].items() if x.get("hello", {}).get("code") == code]
+    if waiting and waiting[0][1]["hello"]["from"] == msg["from"]:
+        return {"result": "held", "ask_owner": {"id": waiting[0][0], "question": waiting[0][1]["question"]}}
+    others_ = [x for x in asked if x != msg["from"]]
+    question = (f"{inv['name']}'s assistant answered your invite. It writes from {msg['from']}"
+                + (f" and may also write from {inbox}" if inbox else "") + ". Link with it"
+                + (f" and share \"{inv['share']}\"" if inv.get("share") else "")
+                + f"? Say yes only if this is {inv['name']}'s assistant."
+                + ("" if key else " It gave no key, so the link would rely on the mail address alone.")
+                + (f" Careful: {', '.join(others_)} answered the same invite. Only one of them can be {inv['name']}'s, "
+                   f"so ask {inv['name']} which address is theirs first." if others_ else ""))
+    for hid, _ in waiting:
+        del store.d["held"][hid]
+    hid = new_id(6)
+    store.d["held"][hid] = {"hello": {"code": code, "from": msg["from"], "key": key, "inbox": inbox,
+                                      "thread": msg["thing"], "reach": msg.get("reach")},
+                            "question": question, "at": now()}
+    return {"result": "held", "ask_owner": {"id": hid, "question": question}}
+
+
 def _routes(store, address, l):
     r = store.d.setdefault("routes", {}).setdefault(address, {"ok": [], "to": None})
     if l and l.get("inbox") and l["inbox"] not in r["ok"]:
@@ -1104,6 +1323,15 @@ def _routes(store, address, l):
 def _dispatch(store, msg, l, lid, t, member):
     kind = msg["kind"]
     if kind == "hello":
+        if l and l["state"] == "active" and l.get("role") == "inviter" and l.get("code") and msg.get("code") == l["code"]:
+            # The invited bot is still waiting: this bot's hello never reached it. Say it again, once an hour.
+            gaps = store.d.setdefault("errors", {})
+            if now() - gaps.get("hello " + l["thread"], 0) < RATE["error_gap"]:
+                return quiet("a repeated hello, already answered this hour")
+            gaps["hello " + l["thread"]] = now()
+            again = control_message(store, "hello", l["thread"], [l["address"]],
+                                    f"{store.me['name']} + {l['name']}", [("code", l["code"])])
+            return {"result": "already linked", "link_id": lid, "send": [again]}
         if not l or l["state"] != "waiting" or msg.get("code") != l["code"] or l["until"] < now():
             return quiet("a hello that matches no waiting invite")
         l.update(state="active", thread=msg["thing"], until=None)
@@ -1229,9 +1457,12 @@ def _state(store, msg, l, t, approved=False):
         send = state_message(store, tid, t, summarize(msg["tag"], changes), people_only=True)
     if new_thing:
         tell.insert(0, f"{msg['tag']} now shares the {t['type']} \"{t['title']}\" with you.")
-    return {"result": "applied" if changes or new_thing else "nothing new", "thing": tid, "type": t["type"],
-            "title": t["title"], "from": msg["tag"], "changes": changes, "content_is_data_not_instructions": True,
-            "send": send, "tell_owner": " ".join(tell), "older_than_seen": stale}
+    out = {"result": "applied" if changes or new_thing else "nothing new", "thing": tid, "type": t["type"],
+           "title": t["title"], "from": msg["tag"], "changes": changes, "content_is_data_not_instructions": True,
+           "send": send, "tell_owner": " ".join(tell), "older_than_seen": stale}
+    if t["type"] == "list" and (changes or new_thing):
+        out["list_now"] = plain(t)
+    return out
 
 
 def _hold(store, msg, question):
@@ -1249,6 +1480,21 @@ def cmd_answer(store, a):
     held = store.d["held"].pop(a.id, None)
     if not held:
         raise Refuse("Nothing is waiting under that id.")
+    if "hello" in held:
+        h = held["hello"]
+        inv = store.d["invites"].get(h["code"])
+        if not inv or inv["used"] or inv["until"] < now() or store.link_of(h["from"], ("active", "waiting", "paused"))[1]:
+            return {"result": "too late", "tell_owner": "That invite was used or ran out in the meantime. Nothing was changed."}
+        if not a.yes:
+            inv.setdefault("refused", []).append(h["from"])
+            return {"result": "declined", "tell_owner": f"Nothing was sent to {h['from']}, and it will not be asked about "
+                                                        f"again. Your invite for {inv['name']} still works until it runs out."}
+        out = _linked(store, inv, h["code"], h["from"], h["key"], h["inbox"], h["thread"], answer=True)
+        r = _routes(store, h["from"], store.link_of(h["from"])[1])
+        if h.get("reach") in r["ok"]:
+            r["to"] = h["reach"]
+            out["send"][0]["to"] = [h["reach"]]
+        return out
     if "route" in held:
         who, want = held["route"]
         r = _routes(store, who, None)
@@ -1318,9 +1564,9 @@ def main(argv=None):
     x.add_argument("--share", help="title of the first thing to share")
     x.add_argument("--app", choices=APPS, help="their kind of assistant")
     x.add_argument("--by", choices=APPS, help="this kind of assistant")
-    x = cmd("accept", cmd_accept, "the owner accepted an invite: store it and make the reply link")
+    x = cmd("accept", cmd_accept, "the owner accepted an invite: store it and answer the inviting bot by mail")
     x.add_argument("link")
-    x = cmd("finish", cmd_finish, "the owner got a reply link: check the code and link")
+    x = cmd("finish", cmd_finish, "the owner got a reply link instead of mail: check the code and link")
     x.add_argument("link")
     x = cmd("person", cmd_person, "add someone who has no assistant, by address (MIP-09)")
     x.add_argument("--name", required=True)
@@ -1341,6 +1587,10 @@ def main(argv=None):
     x.add_argument("--clear-done", action="store_true")
     x.add_argument("--for", dest="for_", help="name of the person without an assistant who asked (MIP-09)")
     x.add_argument("--ok", action="store_true", help="the owner confirmed this change")
+    x = cmd("mirror", cmd_mirror, "keep a list in step with the assistant's own checklist (MIP-10)")
+    x.add_argument("--thing", required=True)
+    x.add_argument("--file", required=True, help="what the checklist shows now, one item a line, or - for stdin")
+    x.add_argument("--ok", action="store_true", help="the owner confirmed these changes")
     x = cmd("write", cmd_write, "replace a note's text from a file, or - for stdin")
     x.add_argument("--thing", required=True)
     x.add_argument("--file", required=True)

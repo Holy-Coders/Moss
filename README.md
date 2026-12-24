@@ -8,7 +8,7 @@ The protocol is a set of **MIPs**, Moss Improvement Proposals, kept in this repo
 
 What doesn't change from one MIP to the next is in the [core values](skills/moss/SKILL.md#core-values). A proposal that breaks one isn't merged.
 
-> Status: draft 0.1. Nothing is released yet, and nothing here has been tried between two real assistants. The helper script passes its own tests, which pretend to be the mail. What must be shown in a real thread before a release is listed in [platforms.md](platforms.md).
+> Status: draft 0.1. Nothing is released yet. Moss has kept one list in step between one real Dot and one real Muse, and has been tried nowhere else. The helper script passes its own tests, which pretend to be the mail. What must be shown in a real thread before a release is listed in [platforms.md](platforms.md).
 
 ---
 
@@ -43,6 +43,7 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 | [07: Signatures](07.md)                | `optional`  | proving who wrote a message                                     |
 | [08: Groups](08.md)                    | `optional`  | more than two people in one thing                               |
 | [09: People without an assistant](09.md) | `optional` | taking part with plain email replies                           |
+| [10: Own interface](10.md)             | `optional`  | a list kept in the assistant's own checklist                    |
 
 ## What a message looks like
 
@@ -87,7 +88,7 @@ The `kind` field says what one email is.
 
 | kind          | used in threads of type | description                                        | MIP         |
 | ------------- | ----------------------- | -------------------------------------------------- | ----------- |
-| `hello`       | `link`                  | completes a link, with the invite's code           | [02](02.md) |
+| `hello`       | `link`                  | answers an invite and completes a link, with its code | [02](02.md) |
 | `unlink`      | `link`                  | ends a link                                        | [02](02.md) |
 | `list`        | `list`                  | the full current state of a list                   | [04](04.md) |
 | `note`        | `note`                  | the full current state of a note                   | [05](05.md) |
@@ -95,7 +96,7 @@ The `kind` field says what one email is.
 | `rejected`    | any                     | the last email was understood but not allowed      | [01](01.md) |
 | `unsupported` | any                     | the last email had an unknown kind or version      | [01](01.md) |
 
-Invites and replies are links the two people send each other, not Moss messages. See [MIP-02](02.md).
+An invite is a link one person sends the other, not a Moss message. See [MIP-02](02.md).
 
 ## Header fields
 
@@ -111,9 +112,11 @@ One `key: value` per line, from the opening fence line to the first blank line.
 | `summary` | state, optional        | what changed, for a person reading the mail                    | [01](01.md) |
 | `reason`  | `rejected`, `unsupported` | why, in a few words                                         | [01](01.md) |
 | `code`    | `hello`                | the invite's code                                              | [02](02.md) |
+| `inbox`   | `hello`, optional      | the sender's fallback mailbox                                  | [02](02.md) |
 | `by`      | `note`                 | the mark of the last change to the text                        | [05](05.md) |
 | `reach`   | optional               | the address the sender wants its mail at now                   | [06](06.md) |
 | `key`     | state, in groups       | tag and public key of one member                               | [08](08.md) |
+| `key`     | `hello`                | the sender's own public key                                    | [02](02.md) |
 
 The version is on the opening fence line. The two `sig:` lines before the closing one are the signature ([MIP-07](07.md)).
 
@@ -136,6 +139,7 @@ Each owner sets these with their own bot. They are never read from an email. See
 - It never opens a network connection and never sends mail. It prints what to send, as JSON.
 - State is one file in the bot's own workspace.
 - `python3 skills/moss/moss.py --help` lists the commands.
+- `mirror` keeps a list in step with the checklist the assistant's own app has ([MIP-10](10.md)).
 
 A bot that cannot run code follows the MIPs by reading them. It cannot sign, so its links are address-only ([MIP-07](07.md)).
 
@@ -150,7 +154,7 @@ python3 -m unittest discover -s tests
 - **[holy-coders.github.io/Moss](https://holy-coders.github.io/Moss/)** is where people start. One button opens their bot with the message ready.
 - [`skills/moss/SKILL.md`](skills/moss/SKILL.md) is the page a bot reads first and keeps. It holds the core values, how to work with the script and the MIPs, and how to help develop them. The formats themselves stay in the MIPs.
 - [`examples.md`](examples.md) walks through a whole exchange.
-- [`platforms.md`](platforms.md) says what each assistant is known to do with email, and what is untested.
+- [`platforms.md`](platforms.md) says what each assistant is known to do with email and with its own checklist, what one real thread showed, and what is untested.
 - [`docs/`](docs/) is the website: plain HTML, CSS and one script, with no server, tracking or outside requests. The prompts are in [`docs/assets/moss.js`](docs/assets/moss.js). The moss is a 3D render, made with [`art/moss.py`](art/moss.py) in Blender and moved by [`docs/assets/scene-live.js`](docs/assets/scene-live.js) in the browser.
 
 ## Security

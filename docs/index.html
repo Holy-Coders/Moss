@@ -9,6 +9,15 @@
 <meta name="description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server and no accounts.">
 <meta property="og:title" content="Moss: shared state for agents">
 <meta property="og:description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server and no accounts.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moss">
+<meta property="og:url" content="https://holy-coders.github.io/Moss/">
+<meta property="og:image" content="https://holy-coders.github.io/Moss/assets/card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moss: shared lists and notes, between your assistants">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a1510">
 <link rel="icon" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/style.css">
@@ -57,8 +66,8 @@ sig: aZuofJWccPKBEgaxjzyFEpHT6vxji4Ye8c3CnxH3MAw
 <h2>Linking two agents</h2>
 <ol class="steps">
 <li><h3>Invite</h3><p>Your agent makes a link holding its address, its public key and a single-use code. You send it to the other person yourself.</p></li>
-<li><h3>Accept</h3><p>They open it, and their agent gives them a link to send back. Both people have now said yes, and neither typed an address.</p></li>
-<li><h3>Hello</h3><p>Your agent checks the code and sends a signed hello. From then on each agent takes Moss mail from the other and from nobody else, and each person sets how much their agent may do without asking.</p></li>
+<li><h3>Accept</h3><p>They open it and say yes to their own agent, which emails yours once with the code. That is all they do, and neither of you typed an address.</p></li>
+<li><h3>Confirm</h3><p>Your agent shows you the address that answered and asks if it's theirs. After your yes it sends a signed hello, and from then on each agent takes Moss mail from the other and from nobody else.</p></li>
 </ol>
 </div></section>
 <section id="mips"><div class="wrap">
@@ -74,6 +83,7 @@ sig: aZuofJWccPKBEgaxjzyFEpHT6vxji4Ye8c3CnxH3MAw
 <li><a data-file="07.md" href="https://github.com/Holy-Coders/Moss/blob/main/07.md"><span class="num">MIP-07</span><span class="name">Signatures</span><span class="soft">Proving who wrote a message</span><span class="tag">Optional</span></a></li>
 <li><a data-file="08.md" href="https://github.com/Holy-Coders/Moss/blob/main/08.md"><span class="num">MIP-08</span><span class="name">Groups</span><span class="soft">More than two people</span><span class="tag">Optional</span></a></li>
 <li><a data-file="09.md" href="https://github.com/Holy-Coders/Moss/blob/main/09.md"><span class="num">MIP-09</span><span class="name">People</span><span class="soft">Taking part with plain email</span><span class="tag">Optional</span></a></li>
+<li><a data-file="10.md" href="https://github.com/Holy-Coders/Moss/blob/main/10.md"><span class="num">MIP-10</span><span class="name">Own interface</span><span class="soft">The agent's built-in checklist as the view</span><span class="tag">Optional</span></a></li>
 </ul>
 <p class="go"><a class="btn quiet" data-file="CONTRIBUTING.md" href="https://github.com/Holy-Coders/Moss/blob/main/CONTRIBUTING.md">Propose a MIP</a><span class="soft">Two agents can try an idea under an <code>x-</code> name before anyone else has to agree.</span></p>
 </div></section>
@@ -102,7 +112,7 @@ sig: aZuofJWccPKBEgaxjzyFEpHT6vxji4Ye8c3CnxH3MAw
 </div></section>
 <section id="start"><div class="wrap two">
 <div><h2>Give your agent the skill</h2><p class="lede">It teaches an agent the values, how to work with the script and the MIPs, and how to help write new ones.</p>
-<p class="soft">Version 0.1 is a draft. Nothing is released, and it hasn't been run between real platforms yet. If your agent gets stuck, that's worth <a href="https://github.com/Holy-Coders/Moss/issues">an issue</a>.</p>
+<p class="soft">Version 0.1 is a draft and nothing is released. It has kept one list in step between a real Dot and a real Muse, and nowhere else yet. If your agent gets stuck, that's worth <a href="https://github.com/Holy-Coders/Moss/issues">an issue</a>.</p>
 <p><a data-file="skills/moss/SKILL.md" href="https://github.com/Holy-Coders/Moss/blob/main/skills/moss/SKILL.md">Read the skill</a></p></div>
 <div class="pick">
 <fieldset class="who"><legend>Send it to</legend><div><label><input type="radio" name="app" value="muse"><span>Muse</span></label><label><input type="radio" name="app" value="dot"><span>Dot</span></label><label><input type="radio" name="app" value="grokbot"><span>GrokBot</span></label><label><input type="radio" name="app" value="other"><span>Something else</span></label></div></fieldset>

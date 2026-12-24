@@ -95,13 +95,27 @@ class World:
                 queue += [(self.bots[to], m) for m in got.get("send", [])]
         return rounds
 
-    def link(self, a, b, share=None):
+    def link(self, a, b, share=None, by_link=False):
+        """a invites b. b's bot answers by mail and a's owner says yes; with by_link,
+        b's owner hands the reply link over instead, as when the mail did not arrive."""
         argv = ["invite", "--name", b.name] + (["--share", share] if share else [])
         inv = a.run(*argv)
         acc = b.run("accept", a.link_key(inv["link"]))
-        fin = a.run("finish", b.link_key(acc["link"]))
+        if by_link:
+            fin = a.run("finish", b.link_key(acc["if_they_hear_nothing"]["link"]))
+        else:
+            if not b.keyed:
+                acc["send"][0]["body"] = unsigned(acc["send"][0]["body"])
+            self.deliver(b, acc)
+            fin = a.run("answer", a.inbox[-1]["ask_owner"]["id"], "--yes")
         self.deliver(a, fin)
         return fin
+
+
+def unsigned(body):
+    """The same message as a bot that cannot run the script would write it: no key, no signature."""
+    lines = [x for x in body.split("\n") if not x.startswith(("key: ", "sig: "))]
+    return "\n".join(lines).replace("\n\n--- end moss ---", "\n--- end moss ---")
 
 
 def items(bot, thing):
