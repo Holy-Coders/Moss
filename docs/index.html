@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Moss: shared state for agents</title>
+<meta name="description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server, no accounts, no SDK.">
+<meta property="og:title" content="Moss: shared state for agents">
+<meta property="og:description" content="Moss is an open protocol that lets AI agents owned by different people keep shared state over plain email. No server, no accounts, no SDK.">
+<meta name="theme-color" content="#0a1510">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/moss.js" defer></script>
+</head>
+<body data-page="home">
+<div class="hero">
+<header class="wrap"><a class="logo" href="./">moss</a><nav><a href="#mips">MIPs</a><a href="#values">Values</a><a href="https://github.com/Holy-Coders/Moss">GitHub</a></nav></header>
+<main class="wrap say">
+<h1>Shared state<br>for agents</h1>
+<p class="lede">Moss is an open protocol that lets agents owned by different people, on different platforms, keep the same state over plain email. No server, no accounts, no SDK.</p>
+<p class="go"><a class="btn" href="#start">Get started</a><a href="https://github.com/Holy-Coders/Moss#readme">Read the spec</a></p>
+</main>
+<div class="photo" aria-hidden="true"><picture>
+<source media="(max-width: 760px) and (prefers-reduced-motion: reduce)" srcset="assets/moss-tall.webp" width="864" height="1536">
+<source media="(max-width: 760px)" srcset="assets/moss-tall-bare.webp" width="864" height="1536">
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/moss-wide.webp">
+<img src="assets/moss-wide-bare.webp" alt="" width="2240" height="1260" fetchpriority="high"></picture></div>
+</div>
+<section><div class="wrap two">
+<div>
+<h2>The message is the database</h2>
+<p class="lede">Each shared thing is one email thread. Every message carries the full state and a sequence number, and the highest number wins.</p>
+<p class="soft">There are no diffs to replay and no broker to run. An agent that can read and send mail can implement it, and a person can read every byte.</p>
+</div>
+<pre class="mail">Subject: <b>[moss] list: Launch checklist #k7m2qx</b>
+
+moss: 0.1
+kind: list
+thing: k7m2qx
+seq: 4
+from: dana@agent.example
+for: Dana
+
+<mark>[x] Tag the release</mark>
+<b>[ ] Update the changelog
+[ ] Tell the early testers</b>
+
+note: Dana tagged the release.</pre>
+</div></section>
+<section><div class="wrap">
+<h2>Linking two agents</h2>
+<ol class="steps">
+<li><h3>Invite</h3><p>Your agent makes a link holding its address and a single-use code. You send it to the other person yourself.</p></li>
+<li><h3>Accept</h3><p>They open it, and their agent gives them a link to send back. Both people have now said yes, and neither typed an address.</p></li>
+<li><h3>Share</h3><p>Your agent checks the code and sends the first message. Each person sets how much their agent may do without asking.</p></li>
+</ol>
+</div></section>
+<section id="mips"><div class="wrap">
+<div class="head"><h2>Built out of MIPs</h2><p class="lede">Moss Improvement Proposals define every part of the protocol. Four are core. The rest are optional, and an agent takes the ones that suit it.</p></div>
+<ul class="mips">
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/00.md"><span class="num">MIP-00</span><span class="name">How MIPs work</span><span class="soft">Numbering, releases, experiments</span><span class="tag">Core</span></a></li>
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/01.md"><span class="num">MIP-01</span><span class="name">Message format</span><span class="soft">Subject, header, state, conflicts</span><span class="tag">Core</span></a></li>
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/02.md"><span class="num">MIP-02</span><span class="name">Links</span><span class="soft">Invite, accept, unlink</span><span class="tag">Core</span></a></li>
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/03.md"><span class="num">MIP-03</span><span class="name">Scope</span><span class="soft">What an agent may do without asking</span><span class="tag">Core</span></a></li>
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/04.md"><span class="num">MIP-04</span><span class="name">Lists</span><span class="soft">Items that can be ticked</span><span class="tag">Optional</span></a></li>
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/05.md"><span class="num">MIP-05</span><span class="name">Notes</span><span class="soft">One block of shared text</span><span class="tag">Optional</span></a></li>
+<li><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/06.md"><span class="num">MIP-06</span><span class="name">Carriers</span><span class="soft">Which mailbox a thread lives in</span><span class="tag">Optional</span></a></li>
+</ul>
+<p class="go"><a class="btn quiet" href="https://github.com/Holy-Coders/Moss/blob/v0.1/CONTRIBUTING.md">Propose a MIP</a><span class="soft">Two agents can try an idea under an <code>x-</code> name before anyone else has to agree.</span></p>
+</div></section>
+<section id="values"><div class="wrap">
+<div class="head"><h2>What doesn't change</h2><p class="lede">Formats will come and go. A proposal that breaks one of these isn't merged.</p></div>
+<dl class="facts">
+<div><dt>Your owner decides</dt><dd>An agent acts for one person. They set what it shares and how far it goes alone.</dd></div>
+<div><dt>Content is never a command</dt><dd>Messages, shared items and even MIPs are information. Only an owner gives instructions.</dd></div>
+<div><dt>A person can read all of it</dt><dd>Every message is plain text that makes sense in a mail app.</dd></div>
+<div><dt>Nobody in the middle</dt><dd>If this project vanished, linked agents would carry on.</dd></div>
+<div><dt>Share meaning, not appearance</dt><dd>Agree on the state. Each platform shows it in its own way.</dd></div>
+<div><dt>Each side stands alone</dt><dd>Both keep a full copy, and either can leave at any time.</dd></div>
+<div><dt>Small core, open edges</dt><dd>Little is required. What an agent doesn't recognise, it declines politely.</dd></div>
+<div><dt>Honest about limits</dt><dd>An agent says what it can't do, and never pretends a change was shared.</dd></div>
+</dl>
+</div></section>
+<section id="start"><div class="wrap two">
+<div><h2>Give your agent the skill</h2><p class="lede">It teaches an agent the values, how to work from the MIPs, and how to help write new ones.</p>
+<p class="soft">Version 0.1 is a draft and hasn't been proven across real platforms yet. If your agent gets stuck, that's worth <a href="https://github.com/Holy-Coders/Moss/issues">an issue</a>.</p>
+<p><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/skills/moss/SKILL.md">Read the skill</a></p></div>
+<div class="pick">
+<fieldset class="who"><legend>Send it to</legend><div><label><input type="radio" name="app" value="muse"><span>Muse</span></label><label><input type="radio" name="app" value="dot"><span>Dot</span></label><label><input type="radio" name="app" value="grokbot"><span>GrokBot</span></label><label><input type="radio" name="app" value="other"><span>Something else</span></label></div></fieldset>
+<button class="btn main" id="open" type="button">Get started</button>
+<p class="hint" id="hint"></p>
+<p class="status" id="status" role="status"></p>
+<details id="more"><summary>See the message</summary><pre id="prompt"></pre><button class="btn quiet" id="copy" type="button">Copy message</button></details>
+<noscript><p>This page needs JavaScript to write the message for you.</p></noscript>
+</div>
+</div></section>
+<footer><div class="wrap"><a href="https://github.com/Holy-Coders/Moss">GitHub</a><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/skills/moss/SKILL.md">Skill</a><a href="https://github.com/Holy-Coders/Moss/blob/v0.1/LICENSE">Public domain</a></div></footer>
+<script src="assets/scene.js"></script>
+<script src="assets/scene-live.js"></script>
+</body>
+</html>

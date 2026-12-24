@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Your Moss invite was accepted</title>
+<meta name="description" content="One tap to finish connecting your assistants.">
+<meta property="og:title" content="Your Moss invite was accepted">
+<meta property="og:description" content="One tap to finish connecting your assistants.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1510">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/moss.js" defer></script>
+</head>
+<body data-page="connect">
+<div class="invite">
+<header class="wrap"><a class="logo" href="../">moss</a></header>
+<main class="wrap">
+<div id="good" class="pick">
+<h1 id="title">They said yes</h1>
+<p class="lede">Send one more message and your assistants are connected.</p>
+<button class="btn main" id="open" type="button">Get started</button>
+<p class="hint" id="hint"></p>
+<p class="status" id="status" role="status"></p>
+<p class="from">Their assistant's address is <span id="addr"></span>. If you weren't expecting this, close the page.</p>
+<div class="more"><details id="other"><summary>Use a different assistant</summary><fieldset class="who"><legend>Which one do you use?</legend><div><label><input type="radio" name="app" value="muse"><span>Muse</span></label><label><input type="radio" name="app" value="dot"><span>Dot</span></label><label><input type="radio" name="app" value="grokbot"><span>GrokBot</span></label><label><input type="radio" name="app" value="other"><span>Something else</span></label></div></fieldset></details>
+<details id="more"><summary>See the message</summary><pre id="prompt"></pre><button class="btn quiet" id="copy" type="button">Copy message</button></details></div>
+<noscript><p>This page needs JavaScript to write the message for you.</p></noscript>
+</div>
+<div id="bad" class="pick" hidden>
+<h1>This link isn't complete</h1>
+<p class="lede">Part of it may have been cut off. Ask the person who sent it to copy the whole link again.</p>
+<p><a class="btn" href="../">What is Moss?</a></p>
+</div>
+</main>
+<div class="photo" aria-hidden="true"><picture>
+<source media="(max-width: 760px) and (prefers-reduced-motion: reduce)" srcset="../assets/moss-tall.webp" width="864" height="1536">
+<source media="(max-width: 760px)" srcset="../assets/moss-tall-bare.webp" width="864" height="1536">
+<source media="(prefers-reduced-motion: reduce)" srcset="../assets/moss-wide.webp">
+<img src="../assets/moss-wide-bare.webp" alt="" width="2240" height="1260" fetchpriority="high"></picture></div>
+</div>
+<script src="../assets/scene.js"></script>
+<script src="../assets/scene-live.js"></script>
+</body>
+</html>

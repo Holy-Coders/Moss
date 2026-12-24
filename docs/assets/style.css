@@ -1,0 +1,90 @@
+@font-face{font-family:Hanken;src:url(hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Geist Mono;src:url(geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* One palette on purpose: the photograph is a night scene. */
+:root{color-scheme:dark;--bg:#0a1510;--up:#121d16;--ink:#eff2e8;--soft:#a9b4a4;--line:#ffffff1f;--moss:#b5d649}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Hanken,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+a{color:inherit;text-underline-offset:.25em;text-decoration-color:#ffffff59}
+a:hover{text-decoration-color:currentColor}
+h1{font-size:clamp(2.7rem,6.6vw,5.4rem);line-height:.98;font-weight:500;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.05;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.15rem;line-height:1.35;font-weight:600;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--moss);outline-offset:4px;border-radius:6px}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:20px}
+header a,footer a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+nav{display:flex;gap:28px}
+header a:hover,footer a:hover{text-decoration:underline}
+.logo{font-size:1.45rem;font-weight:600;letter-spacing:-.04em}
+.soft{color:var(--soft)}
+.lede{font-size:clamp(1.12rem,1.6vw,1.35rem);line-height:1.5;color:#cfd6c8;max-width:31em;text-wrap:pretty}
+.btn{font:inherit;font-weight:600;min-height:54px;padding:12px 28px;border:0;border-radius:99px;background:var(--ink);color:#0a1510;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;transition:background-color .2s}
+.btn:hover{background:var(--moss)}
+.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff4d;min-height:46px;padding:8px 20px}
+.quiet:hover{background:#ffffff1a}
+/* the photograph: follows the text, so the two never overlap. Its dark top is pulled up behind it. */
+.photo{position:relative;z-index:-1;margin-top:max(-15.5vw,-255px);overflow:hidden}
+.photo img{width:100%;height:auto;max-height:1100px;object-fit:cover;display:block}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a1510,#0a151000 22%,#0a151000 72%,#0a1510)}
+.photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero{position:relative;isolation:isolate}
+.hero .say{padding-top:clamp(20px,5svh,64px);display:grid;gap:22px;justify-items:start}
+.go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:6px}
+.go a:not(.btn){min-height:44px;display:inline-flex;align-items:center}
+/* sections */
+section{padding-block:clamp(72px,10vw,140px)}
+.hero+section{padding-top:clamp(32px,4vw,56px)}
+section+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px clamp(40px,8vw,120px);align-items:center}
+.two>div{display:grid;gap:20px}
+.mail{font:clamp(.88rem,1.25vw,1.02rem)/1.75 Geist Mono,ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:var(--up);border-radius:14px;padding:clamp(20px,3vw,40px);color:var(--soft)}
+.mail b{color:var(--ink);font-weight:500}.mail mark{background:none;color:var(--moss)}
+.steps{list-style:none;padding:0;margin-top:48px}
+.steps li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px clamp(40px,8vw,120px);padding-block:26px;border-top:1px solid var(--line)}
+.steps h3{font-size:clamp(1.3rem,2vw,1.6rem);font-weight:500;letter-spacing:-.02em}
+.steps p,.facts dd{color:var(--soft);max-width:34em}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(40px,8vw,120px);margin-top:48px}
+.facts dt{font-weight:600;margin-bottom:6px}
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(40px,8vw,120px);align-items:start}
+code{font-family:Geist Mono,ui-monospace,monospace;font-size:.92em}
+.mips{list-style:none;margin:48px 0 32px;padding:0;border-bottom:1px solid var(--line)}
+.mips a{display:grid;grid-template-columns:7rem minmax(0,1.1fr) minmax(0,1.6fr) 5rem;gap:16px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line);text-decoration:none}
+.mips .num{font:.92rem Geist Mono,ui-monospace,monospace;color:var(--moss)}
+.mips .name{font-size:1.2rem;font-weight:500;letter-spacing:-.015em}
+.mips .tag{text-align:right;color:var(--soft);font-size:.94rem}
+.mips a:hover .name{text-decoration:underline;text-underline-offset:.25em}
+/* choosing an assistant */
+.pick{display:grid;gap:20px;justify-items:start}
+.who{border:0;padding:0;margin:0}
+.who legend{padding:0 0 12px;color:var(--soft)}
+.who div{display:flex;flex-wrap:wrap;gap:8px}
+.who label{position:relative}
+.who input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.who span{display:flex;align-items:center;min-height:46px;padding:8px 20px;border-radius:99px;box-shadow:inset 0 0 0 1px #ffffff40;background:#0a1510cc}
+.who input:hover+span{box-shadow:inset 0 0 0 1px #ffffff99}
+.who input:checked+span{box-shadow:inset 0 0 0 2px var(--moss);color:var(--moss);font-weight:600}
+.who input:focus-visible+span{outline:2px solid var(--moss);outline-offset:3px}
+.hint{color:#cfd6c8;max-width:34em}
+.status{color:var(--moss);font-weight:600}.status:empty{display:none}
+details{width:min(620px,100%)}
+summary{cursor:pointer;min-height:44px;width:fit-content;display:flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:.25em;text-decoration-color:#ffffff59}
+summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:8px}
+pre#prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--up);border-radius:14px;padding:20px;font:14px/1.65 Geist Mono,ui-monospace,monospace;margin:0 0 12px;color:#cfd6c8}
+footer{border-top:1px solid var(--line);padding-block:20px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 28px}
+/* invite pages */
+.invite{min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.invite main{padding-top:clamp(12px,4svh,56px)}
+.invite .photo{margin-bottom:0}
+.invite h1{font-size:clamp(2.6rem,6vw,4.6rem)}
+.invite .more{display:grid;gap:0}
+.invite .from{font-size:.94rem;color:var(--soft);max-width:36em;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ nav{gap:20px}.mips a{grid-template-columns:5.2rem minmax(0,1fr) auto;gap:4px 14px}.mips a .soft{grid-column:2/-1;order:1}
+ .two,.steps li,.facts,.head{grid-template-columns:minmax(0,1fr)}
+ .photo{margin-top:-62vw}.invite h1{font-size:2.45rem}.pick{gap:16px}
+ .btn.main{width:100%}.pick{justify-items:stretch}.invite .btn{width:100%}
+}
