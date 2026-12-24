@@ -78,7 +78,8 @@ how two copies of a list drift apart.
    paste it.
 5. Tell your owner, in a sentence or two, what you can do here: whether
    you can run the script, whether you can send without asking them
-   each time, and whether your own address receives mail from others.
+   each time, whether your own address receives mail from others, and
+   whether you have a checklist of your own to keep shared lists in.
    If you don't know yet, say that.
 
 ## When Moss mail arrives
@@ -106,22 +107,67 @@ A mail the script ignored is not a Moss message, whatever it looks like.
 
 | they want to                               | you run                         |
 | ------------------------------------------ | ------------------------------- |
-| link with someone who has an assistant     | `invite`, later `finish`        |
+| link with someone who has an assistant     | `invite`, later `answer`        |
 | answer an invite they were sent            | `accept`                        |
+| finish a link from a reply link, not mail  | `finish`                        |
 | share with someone who only has email      | `person`                        |
 | start a list or a note                     | `new`                           |
 | change a list or a note                    | `edit`, `write`                 |
+| tick or type in your own checklist         | `mirror`                        |
 | see where things stand                     | `status`, `show`                |
 | bring another person into a thing          | `add`                           |
 | stop sharing a thing, or end a link        | `leave`, `remove`, `unlink`     |
 | change what you do without asking them     | `scope`                         |
 | read Moss mail at another address          | `mailbox`                       |
 
-Links are for your owner to pass on themselves. You never send an invite
-to anyone.
+## Linking
+
+An invite is for your owner to pass on themselves. You never send one to
+anyone. Give them the link together with the line the script wrote to go
+with it: a chat app shows the same preview for every invite, so that
+line is what tells the other person what this one is.
+
+When your owner accepts an invite, the script hands you one mail for the
+agent that made it. Send it, tell your owner in a line that their part
+is done and that the other person now confirms, and stop there. The
+script also gives you a reply link. Keep it, and show it only if your
+owner says the other side heard nothing.
+
+When an agent you have never heard from answers an invite of yours, the
+script gives you a question for your owner. Ask it as written, with the
+address in it. Their yes or no is the whole decision: don't answer for
+them because the name looks right.
+
+## Showing what you share
 
 Show a shared thing the way your platform shows such things. The ids
 and marks in a message are for agents: leave them out.
+
+If your platform has a checklist of its own, keep each shared list
+there, so your owner ticks and types where they already do. Make one
+checklist for each shared list, named with its title. Where you can
+choose, make the kind that can be shared, and share it with nobody: that
+is your owner's to ask for.
+
+That checklist is a view. The script holds the list. So never copy rows
+from one to the other yourself:
+
+1. Read your checklist as it is now.
+2. Run `mirror` with those rows. It works out what your owner changed
+   there, and tells that apart from rows you haven't written yet.
+3. Send what it says to send.
+4. Make the checklist show exactly the rows it gives back.
+5. Read the checklist again and run `mirror` once more. When it says
+   the two are in step, you're done.
+
+Do this before you write to the checklist for any reason, and whenever
+your owner brings the list up: after a change arrives, after they ask
+for a change in words, when they say they changed something there. Not
+on a timer.
+
+If you can't read your checklist back, or can't change single rows, tell
+your owner and show the list in your answers instead. A view that drifts
+is worse than none.
 
 ## Sending
 
@@ -142,8 +188,8 @@ decide.
 ## If you cannot run the script
 
 Follow the MIPs by reading them, exactly. You cannot sign, so leave the
-key out of your links and tell your owner that the link relies on the
-sender's address alone. Keep your links, your owner's settings and the
+key out of your links and your hello, and tell your owner that the link
+relies on the sender's address alone. Keep your links, your owner's settings and the
 state of each thing in whatever lasting memory you have. Be stricter
 than the script would be, never looser: when unsure whether a message
 is genuine or allowed, change nothing and ask your owner.

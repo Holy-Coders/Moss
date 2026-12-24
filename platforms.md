@@ -1,6 +1,6 @@
 # Platforms
 
-What each assistant is known to do with email, where that is written, and what nobody has tried yet. Moss is designed from these facts and must be confirmed against real bots before a release.
+What each assistant is known to do with email and with its own checklist, where that is written, what one real thread showed, and what nobody has tried yet. Moss is designed from these facts and must be confirmed against real bots before a release.
 
 Read on 2026-12-24. These products change quickly: check the source before relying on a line.
 
@@ -17,7 +17,9 @@ Source: [OpenAI help, article 20001732](https://help.openai.com/en/articles/2000
 - There is a sending limit. The number is not published.
 - A dot has its own cloud computer, and what is on it is kept between sessions. An admin setting controls network access for code.
 
-What follows for Moss, if the page means what it says: a Dot's own address may never see mail from another bot. Then the Dot side reads Moss mail in its owner's own mailbox ([MIP-06](06.md)). The page may also describe only *tasks*, not mail a dot is asked to watch. That is the first thing to test.
+Read strictly, that page means a Dot's own address never sees mail from another bot. The one real thread so far says otherwise: a Dot took a Muse's mail at its own address (below). So the page seems to describe tasks from strangers, not mail from an address the owner told the dot about. The fallback to the owner's own mailbox ([MIP-06](06.md)) stays for the cases where that does not hold.
+
+On a checklist of its own: none of the OpenAI pages read describes one. The person who ran the real thread says a dot has one. How a dot reads and writes it, and whether it learns of a tick, is untested.
 
 ### Muse (Meta)
 
@@ -25,7 +27,16 @@ Source: Meta help pages [1149305437517250](https://www.meta.com/en-gb/help/super
 
 - "Muse may ask for your approval before taking an action." Sending limits apply.
 - The pages do not say whether Muse reads mail from senders other than its owner.
-- They name no standing permission for sending email, no line added to outgoing mail, and nothing about running code.
+- They name no standing permission for sending email, no line added to outgoing mail, and nothing about running code. In the real thread, Muse offered one after the first send (below).
+
+On a checklist of its own. Sources: Meta's [Muse Network announcement](https://about.fb.com/news/2026/12/muse-network/) of 21 December 2026 and the help page [How to use Muse Network](https://www.meta.com/help/superintelligence/1657127015639799/).
+
+- Muse builds *spaces* from a request in chat. A report on their launch calls them "a tracker, a planner or a project board". No Meta page read names a checklist as such.
+- "Spaces can be private or public and shared with anyone." "You can also collaborate on and build spaces with the people you invite."
+- Muse Network connects one person's Muse with another person's Muse, after both confirm. The pages name no other maker's assistant, no email and no open format. It does not replace Moss between a Muse and anything else.
+- Not stated anywhere: whether Muse can read which rows its owner ticked in a space, or change single rows of one.
+
+For [MIP-10](10.md) that means: a Muse keeps a shared list as a space of its own, private until its owner shares it. Whether it can keep that space in step row by row is the thing to test.
 
 ### GrokBot
 
@@ -43,12 +54,23 @@ Not confirmed by the makers. Do not build on these without a test.
 - That `https://muse.ai/?prompt=…` opens Muse with a message filled in. The website uses it, and the copy button is the fallback.
 - That Muse runs code in a sandbox.
 
-## What must be shown in a real thread
+## What one real thread showed
 
-Nothing in Moss has been run between two real assistants. Before a release, one full round between two different kinds of bot, with the mail kept as proof:
+On 24 December 2026 the person who started Moss linked a Dot with a Muse and kept one list in step, with changes going both ways. This is their report. No mail from the round was kept.
 
-1. **Receiving.** Does a Dot act on mail that Muse sent to its own address? If not: does the fallback work, with the Dot reading the thread in its owner's mailbox?
-2. **Sending.** Does each bot send to the other bot's address when its owner changes the list? How many taps does each change cost?
+- **A Dot took a Muse's mail at its own address.** The fallback mailbox was not needed.
+- **Each send cost one tap.** After the first, Muse offered to allow sending from then on, and asked no more.
+- **One person worked both phones.** So the invite page has not been tried by someone who had never seen it.
+- **Not recorded:** whether each assistant ran the script or followed the MIPs by reading, whether the messages were signed, and what each mail service added.
+
+That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots.
+
+## What must still be shown
+
+Before a release, one full round between two different kinds of bot, with the mail kept as proof:
+
+1. **Receiving.** Shown once for a Dot and a Muse, at the Dot's own address. Still open: the other direction's details, GrokBot, and the fallback mailbox.
+2. **Sending.** Shown once: one tap a send, and Muse can be told to stop asking. Still open: Dot's and GrokBot's taps.
 3. **The block survives.** Save the raw mail on both sides. Does the block arrive with its line breaks? What exactly does each service add, and where? Add each as a file in `tests/vectors/`.
 4. **The script runs.** Can each assistant save `moss.py`, run it, and still find `moss_state.json` in the next conversation? If one cannot, the link is address-only: does it hold up by hand?
 5. **Signatures hold.** Does a signed message from one verify on the other after the trip?
@@ -56,6 +78,9 @@ Nothing in Moss has been run between two real assistants. Before a release, one 
 7. **What the model sees.** Does the mail tool show the assistant the sender's real address, and anything about SPF, DKIM or DMARC?
 8. **A crossing.** Both people change the list before either mail arrives. Do both end with the same list, and does the mail stop?
 9. **Unlink.** Does it stop both sides?
+10. **The invite answered by mail.** Does the invited bot send its `hello` with one tap? Does the inviting bot notice mail from an address it has never seen, and ask its owner? If not, the reply link is the way.
+11. **The bot's own checklist.** Can each assistant make a checklist in its own app, write rows to it, and read back which rows its owner ticked, typed or removed? Does it learn of a tick by itself, or only when its owner says so?
+12. **Someone new.** A person who has never seen Moss opens an invite on their own phone.
 
 A round with three people, and one with a person on plain email, come after that.
 

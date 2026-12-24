@@ -4,9 +4,10 @@ Sam's Dot and Dana's Muse share a grocery list. The people, addresses and keys a
 
 ## 1. Invite
 
-Sam asks his bot to share a grocery list with Dana. The bot gives him this link, and Sam texts it to Dana:
+Sam asks his bot to share a grocery list with Dana. The bot gives him a link, and a line to send with it. A chat app shows the same preview for every Moss invite, so the line is what tells Dana what this one is. Sam texts it to her:
 
 ```
+I'd like to share "Groceries" with you, between our assistants. Open this to start:
 https://holy-coders.github.io/Moss/join/#from=sam@dotmail.example&for=Sam&code=khdiruq5bzj62eye&key=iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w&share=Groceries&app=muse&by=dot
 ```
 
@@ -21,37 +22,60 @@ key: iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w
 share: Groceries
 ```
 
-## 2. Reply
+## 2. Accept
 
-Dana opens the link, sees who it is from, and sends the message to Muse. Her bot stores the link as waiting and gives her this to text back:
+Dana opens the link, sees who it is from, and sends the message to Muse. Her bot stores the link as waiting and writes to Sam's bot at once:
 
 ```
-https://holy-coders.github.io/Moss/connect/#from=dana@muse.example&for=Dana&code=khdiruq5bzj62eye&key=gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q&app=dot
+From: dana@muse.example
+To: sam@dotmail.example
+Subject: [moss] link: Dana + Sam #yfuxth5i
+
+--- moss 0.1 ---
+kind: hello
+thing: yfuxth5i
+from: dana@muse.example
+code: khdiruq5bzj62eye
+key: gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q
+
+sig: n8-FANQnL_pWh4JLYL7ic2dLcJnUNZFF0Oj0mI_h8ev
+sig: QOZNM-UY-5UTTYUxaNX_hBI1Ttd8PDCA299zV6owWAw
+--- end moss ---
 ```
 
-Nothing is shared yet, and her bot acts on no mail from Sam's bot yet.
+It tells Dana: *Done on your side. Sam's assistant now asks Sam to confirm. Nothing is shared until then.* Dana is finished. Her bot acts on no mail from Sam's bot yet.
 
-## 3. Hello
+## 3. Confirm
 
-Sam opens the reply link and sends the message to Dot. His bot checks that the code is its own and unused, stores the link, and sends the first email:
+Sam's bot has never seen this address. It finds a code it made, still open, in mail that really came from `dana@muse.example`, with a signature that fits the key inside. It stores nothing and asks Sam:
+
+> Dana's assistant answered your invite. It writes from dana@muse.example. Link with it and share "Groceries"? Say yes only if this is Dana's assistant.
+
+Sam says yes. His bot stores the link, marks the code used and answers in the same thread:
 
 ```
 From: sam@dotmail.example
 To: dana@muse.example
-Subject: [moss] link: Sam + Dana #5luxkepn
+Subject: Re: [moss] link: Sam + Dana #yfuxth5i
 
 --- moss 0.1 ---
 kind: hello
-thing: 5luxkepn
+thing: yfuxth5i
 from: sam@dotmail.example
 code: khdiruq5bzj62eye
 
-sig: VvPjIcO9H91iiMjdxwOk23VLh8QRk0RBkdALZucxB7f
-sig: 8sGOR90Wpy4aiMgZH-EJKQRYK9xGThZki6VQDV3HOCA
+sig: MIhuWGNKP8BgD7stA2LPTJ36xOGtCP9tQHhSqczuATS
+sig: fcazMPpRaS-4ph79ApJq_HUUaia2q1YLMSXXU4wXODg
 --- end moss ---
 ```
 
 Dana's bot finds the code of the invite it is waiting on and a signature that fits the invite's key. The link is now active on both sides.
+
+If Sam's bot had never got Dana's mail, Dana would send Sam the reply link her bot kept for that case, and Sam would give it to his bot instead of answering a question:
+
+```
+https://holy-coders.github.io/Moss/connect/#from=dana@muse.example&for=Dana&code=khdiruq5bzj62eye&key=gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q&app=dot
+```
 
 ## 4. A new list
 
@@ -216,18 +240,18 @@ sig: zPsT1NEdC0yZr3dA5zjTsx1EZxja6PFJyWMT2PRN1AA
 ```
 
 ```
-Subject: Re: [moss] link: Dana + Sam #5luxkepn
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
 
 --- moss 0.1 ---
 kind: unlink
-thing: 5luxkepn
+thing: yfuxth5i
 from: dana@muse.example
 
-sig: 5CHLm9ZJ1qD88fDgOjynP-ffT0wLjdjWkvlg9WweZC6
-sig: 7XOiCwBw4rftjKUN16pYC4nJsFaSVGXOivrV5bBObBg
+sig: n2i1NS7Zx3IsLsNwxAxbz2ekwXmp489DqFnnxOzwydI
+sig: lIgV516bBekIwpkYSNEpQQEBbADHSxfYddU-VHqmPDQ
 --- end moss ---
 ```
 
 Both keep their copy of the list. Neither bot takes mail from the other any more.
 
-Groups of three or more are shown in [MIP-08](08.md), and a person without an assistant in [MIP-09](09.md).
+Groups of three or more are shown in [MIP-08](08.md), a person without an assistant in [MIP-09](09.md), and a list kept in the assistant's own checklist in [MIP-10](10.md).
