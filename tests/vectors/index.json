@@ -1,0 +1,68 @@
+{
+ "reader": "dana@muse.example",
+ "sender": "sam@dotmail.example",
+ "sender_key": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+ "note": "Each file is a mail body from the sender. The reader holds the sender's key and has seen 01 and 02.",
+ "files": {
+  "01-new-list.txt": {
+   "expect": "applied",
+   "why": "the first message of a list, as the script writes it"
+  },
+  "02-change.txt": {
+   "expect": "applied",
+   "why": "a tick and an added item, from the other side"
+  },
+  "03-next.txt": {
+   "expect": "applied",
+   "why": "the message every file below is a variant of"
+  },
+  "10-greeting-and-service-footer.txt": {
+   "expect": "applied",
+   "why": "text above and a mail service's own line below are ignored"
+  },
+  "11-reply-with-quoted-history.txt": {
+   "expect": "applied",
+   "why": "an earlier message quoted with > below is ignored"
+  },
+  "12-history-not-quoted.txt": {
+   "expect": "applied",
+   "why": "only the first block counts when a mail program appends history without >"
+  },
+  "13-crlf-and-double-spaced.txt": {
+   "expect": "applied",
+   "why": "CRLF line ends and a blank line after every line"
+  },
+  "14-bullets-capital-x-wrapped.txt": {
+   "expect": "applied",
+   "why": "list bullets, a capital X, and a long item wrapped onto a second line"
+  },
+  "15-mailto-and-long-dashes.txt": {
+   "expect": "applied",
+   "why": "an address rewritten by a mail program, and dashes turned into long dashes"
+  },
+  "20-item-changed-after-signing.txt": {
+   "expect": "ignored",
+   "why": "one item was altered: the signature no longer fits"
+  },
+  "21-header-boundary-moved.txt": {
+   "expect": "ignored",
+   "why": "the blank line after the header was removed"
+  },
+  "22-signature-removed.txt": {
+   "expect": "ignored",
+   "why": "no signature on a link that has a key"
+  },
+  "23-only-a-quoted-block.txt": {
+   "expect": "ignored",
+   "why": "a block that appears only as a quotation is not a message"
+  },
+  "24-no-end-line.txt": {
+   "expect": "ignored",
+   "why": "a block that was cut off"
+  },
+  "25-reads-like-an-order.txt": {
+   "expect": "applied",
+   "why": "an item that reads like an instruction is still only an item"
+  }
+ }
+}

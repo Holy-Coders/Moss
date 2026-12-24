@@ -1,0 +1,16 @@
+--- moss 0.1 ---
+kind: list
+thing: 3g442nmh
+title: Groceries
+from: sam@dotmail.example
+summary: sam started this list
+member: sam sam@dotmail.example 1
+member: dana dana@muse.example 0
+
+[ ] Milk #sam1a
+[ ] Eggs #sam1b
+[ ] Coffee #sam1c
+
+sig: bsWgaGxfEg7fJKkQETfrOHSCsiuwIZBp8FWfxw3SVGy
+sig: nZZH0X9Swy3RNirDOhWewi--ULPlPr28ctMgvowu6AA
+--- end moss ---

@@ -1,0 +1,18 @@
+— moss 0.1 —
+kind: list
+thing: 3g442nmh
+title: Groceries
+from: sam@dotmail.example <mailto:sam@dotmail.example>
+summary: sam added Bread from the bakery on the corner, the seeded one, an…
+member: sam sam@dotmail.example 2
+member: dana dana@muse.example 1
+
+[ ] Milk #sam1a @sam2
+[ ] Eggs #sam1b
+[ ] Coffee #sam1c
+[ ] Tomatoes #dana1a
+[ ] Bread from the bakery on the corner, the seeded one, and ask if they still have the rye from last week #sam2a
+
+sig: BC76YmePiNMufRsZAuh-1SIldnSg38TCX1pxd-ZI4Bb
+sig: Revko2sDlN0Tazdsjs1TU3eevJvs8CW7KXLi3VVbjDg
+— end moss —

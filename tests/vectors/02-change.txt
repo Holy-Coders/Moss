@@ -1,0 +1,17 @@
+--- moss 0.1 ---
+kind: list
+thing: 3g442nmh
+title: Groceries
+from: dana@muse.example
+summary: dana added Tomatoes; ticked Milk
+member: sam sam@dotmail.example 1
+member: dana dana@muse.example 1
+
+[x] Milk #sam1a @dana1
+[ ] Eggs #sam1b
+[ ] Coffee #sam1c
+[ ] Tomatoes #dana1a
+
+sig: bmlKBSrCoVfunRRbuDZO6AynUN3cwUl0EinMR8feAM7
+sig: bB8tLwY0dipAmuFEi2w-piYRDAERjC-YbC49LSA_KBg
+--- end moss ---
