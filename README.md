@@ -152,6 +152,7 @@ python3 -m unittest discover -s tests
 ## Setting up a bot
 
 - **[holy-coders.github.io/Moss](https://holy-coders.github.io/Moss/)** is where people start. One button opens their bot with the message ready.
+- **[The guide](https://holy-coders.github.io/Moss/guide/)** takes a person through it in plain words: set up, invite, say yes, use the list, stop.
 - [`skills/moss/SKILL.md`](skills/moss/SKILL.md) is the page a bot reads first and keeps. It holds the core values, how to work with the script and the MIPs, and how to help develop them. The formats themselves stay in the MIPs.
 - [`examples.md`](examples.md) walks through a whole exchange.
 - [`platforms.md`](platforms.md) says what each assistant is known to do with email and with its own checklist, what one real thread showed, and what is untested.

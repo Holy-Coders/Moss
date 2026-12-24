@@ -29,7 +29,8 @@ header a:hover,footer a:hover{text-decoration:underline}
 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a1510,#0a151000 22%,#0a151000 72%,#0a1510)}
 .photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero{position:relative;isolation:isolate}
-.hero .say{padding-top:clamp(20px,5svh,64px);display:grid;gap:22px;justify-items:start}
+.say{display:grid;gap:22px;justify-items:start}
+.hero .say{padding-top:clamp(20px,5svh,64px)}
 .go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:6px}
 .go a:not(.btn){min-height:44px;display:inline-flex;align-items:center}
 /* sections */
@@ -46,7 +47,7 @@ section+section{border-top:1px solid var(--line)}
 .steps p,.facts dd{color:var(--soft);max-width:34em}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(40px,8vw,120px);margin-top:48px}
 .facts dt{font-weight:600;margin-bottom:6px}
-.facts+.go{margin-top:40px}
+.facts+.go,.steps+.go{margin-top:40px}
 .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(40px,8vw,120px);align-items:start}
 code{font-family:Geist Mono,ui-monospace,monospace;font-size:.92em}
 .mips{list-style:none;margin:48px 0 32px;padding:0;border-bottom:1px solid var(--line)}
@@ -81,12 +82,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:4px 28px}
 .invite .photo{margin-bottom:0}
 .invite h1{font-size:clamp(2.6rem,6vw,4.6rem)}
 .invite .more{display:grid;gap:0}
-.invite .sender{max-width:34em;overflow-wrap:anywhere;color:#cfd6c8;border-left:3px solid var(--moss);padding:4px 0 4px 16px}
-.invite .sender b{color:var(--ink);font-weight:600}
+.sender{max-width:34em;overflow-wrap:anywhere;color:#cfd6c8;border-left:3px solid var(--moss);padding:4px 0 4px 16px}
+.sender b{color:var(--ink);font-weight:600}
+.invite .more a{min-height:44px;width:fit-content;display:flex;align-items:center}
+/* the guide */
+.top{padding-block:clamp(20px,5svh,64px) clamp(56px,7vw,96px)}
+.count{counter-reset:step}
+.count>li{counter-increment:step;scroll-margin-top:16px}
+.count h3::before{content:counter(step,decimal-leading-zero);display:block;font:.92rem Geist Mono,ui-monospace,monospace;letter-spacing:0;color:var(--moss);margin-bottom:6px}
+.count li>div{display:grid;gap:14px}
+.count p{color:#cfd6c8}.count p.soft{color:var(--soft)}
+.count .pick{margin-top:8px}
+.steps .ask,.ask{color:var(--ink);font-size:1.12rem;border-left:3px solid var(--moss);padding:2px 0 2px 16px}
+.ask span{display:block;font-size:.88rem;color:var(--soft)}
+.rows{margin:48px 0 0}
+.rows div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:6px clamp(40px,8vw,120px);padding-block:22px;border-top:1px solid var(--line)}
+.rows dt{font-size:1.12rem;font-weight:500}
+.rows dd{color:var(--soft);max-width:34em}
+.end{border-top:1px solid var(--line)}
+.end .say{padding-top:clamp(72px,10vw,140px)}
 [hidden]{display:none!important}
 @media(max-width:760px){
  nav{gap:20px}.mips a{grid-template-columns:5.2rem minmax(0,1fr) auto;gap:4px 14px}.mips a .soft{grid-column:2/-1;order:1}
- .two,.steps li,.facts,.head{grid-template-columns:minmax(0,1fr)}
+ .two,.steps li,.facts,.head,.rows div{grid-template-columns:minmax(0,1fr)}
+ nav .wide{display:none}
  .photo{margin-top:-62vw}.invite h1{font-size:2.45rem}.pick{gap:16px}
  .btn.main{width:100%}.pick{justify-items:stretch}.invite .btn{width:100%}
 }

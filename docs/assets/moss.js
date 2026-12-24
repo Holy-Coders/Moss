@@ -82,6 +82,7 @@ function readLink() {
 const lines = (first, v, keys) => [first, ...keys.filter((k) => v[k]).map((k) => `${k}: ${v[k]}`)].join('\n');
 
 const PROMPTS = {
+  guide: () => PROMPTS.home(),
   home: () => `Please learn Moss, an open protocol for keeping shared state with other people's agents over email.
 
 1. ${READ}
@@ -153,7 +154,7 @@ function start(v) {
 }
 
 function init() {
-  if (page === 'home') return start({});
+  if (page === 'home' || page === 'guide') return start({});
   const v = readLink();
   $('good').hidden = !v;
   $('bad').hidden = !!v;
@@ -167,4 +168,5 @@ function init() {
   start(v);
 }
 init();
-if (page !== 'home') addEventListener('hashchange', () => location.reload());
+// An invite page shows what its link says, so a changed link is read again from the start.
+if (page === 'join' || page === 'connect') addEventListener('hashchange', () => location.reload());
