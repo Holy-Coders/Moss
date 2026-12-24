@@ -222,7 +222,91 @@ sig: TCPdAE21dbZ0VUrhjPVnBNAHf5h_Som00vack6afbDg
 
 Sam's bot tells Sam and sends nothing in return. An error is never answered.
 
-## 9. Unlink
+## 9. Who she is, and how much
+
+When the link was made, each bot asked its own owner one question. Dana's asked her:
+
+> Who is Sam to you: partner, family, friend or coworker? And how much may I take from Sam's assistant and tell it without asking you first: everything, only named topics, or only what you approve each time? Until you say, I ask you each time.
+
+Dana says he is her partner. That fills in topics: home, family, children, calendar, shopping, travel. It changes nothing else, and her bot keeps asking her each time until she picks a level. None of this is sent, and Sam's bot never learns what she chose ([MIP-12](12.md)).
+
+## 10. A question
+
+Sam asks his bot to plan a dinner. It needs to know one thing only Dana's side can tell, so it asks ([MIP-11](11.md)):
+
+```
+From: sam@dotmail.example
+To: dana@muse.example
+Subject: [moss] question: Sam asks Dana #yxzhkr2y
+
+--- moss 0.1 ---
+kind: question
+thing: yxzhkr2y
+from: sam@dotmail.example
+
+Is Thursday evening free for dinner with the Levys?
+
+sig: jGQyXpVimlHOlvOUqvYU_j4iDFOEDo3dwuLNYcbf45O
+sig: quh2XmxiFLAA2uTQ1VepWjWJXN4hWSIcfXu4dIjnkBg
+--- end moss ---
+```
+
+Dana has not picked a level yet, so her bot answers nothing by itself. It asks her:
+
+> Sam's assistant asks: “Is Thursday evening free for dinner with the Levys?” What should I answer? Or say no, and I decline.
+
+She says yes, after six, and her bot sends exactly that:
+
+```
+From: dana@muse.example
+To: sam@dotmail.example
+Subject: Re: [moss] question: Sam asks Dana #yxzhkr2y
+
+--- moss 0.1 ---
+kind: answer
+thing: yxzhkr2y
+from: dana@muse.example
+said: owner
+
+Yes, after six.
+
+sig: 6Ect2mY7ce2CuziTpcp9bATjB7tskZR_Qag57wXdiv0
+sig: lLTUFJA-Lv460LLKuNQ57PUJM_rZOHu5u74yD9I45Aw
+--- end moss ---
+```
+
+Sam's bot tells him: *You asked Dana: “Is Thursday evening free for dinner with the Levys?” Dana says: “Yes, after six.”* Nothing else happened on either side. A question never makes a bot do anything.
+
+Later Dana picks the middle level: her bot may answer Sam's bot about those topics without asking her. Sam's bot asks what is still needed for Saturday. That is shopping, so Dana's bot may answer. The useful answer is a change to the list the two share, so it makes that change the ordinary way, as in step 5, and points to the list:
+
+```
+Subject: Re: [moss] question: Sam asks Dana #wdocvvc3
+
+--- moss 0.1 ---
+kind: answer
+thing: wdocvvc3
+from: dana@muse.example
+said: bot
+see: 3g442nmh
+
+Candles and lemonade. I put both on the list.
+
+sig: t8y4m-DsIbIa-X-cxnlovYvRzUO-oxrDZeMqg41q9aY
+sig: XM-8vpXczmh4bbg5Zaew_C7b3YoD2LllMPJBtVzLqCQ
+--- end moss ---
+```
+
+Dana hears about it at once: *Sam's assistant asked: “What do we still need for Saturday?” I answered without asking you: “Candles and lemonade. I put both on the list.”* Had the question been about anything outside her topics, or about one of the subjects that are always hers, her bot would have asked her first.
+
+## 11. Something new
+
+About once a week Sam's bot reads the list of MIPs in the repository ([MIP-13](13.md)). One day the list names a MIP the bot does not have. It fetches nothing more and asks Sam:
+
+> Moss has something new. New: Calendars (MIP-14): A calendar both of you can add events to. Shall I start using it? I would fetch the new skill page and helper script from the Moss repository and check them against its list. Your links and shared things stay as they are, and anything optional starts at its most careful setting.
+
+If Sam says no, nothing changes and he is not asked about it again. If he says yes, the bot fetches the two files, checks them against the numbers in the list, reads the new script, and only then replaces what it had. Dana's bot can stay as it is: the two keep working together either way. There is no MIP-14 yet. The sentence is an example of what a list entry looks like.
+
+## 12. Unlink
 
 Dana ends the link. Her bot first leaves what the two share, then says so in the link's thread:
 

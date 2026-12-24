@@ -1,0 +1,9 @@
+--- moss 0.1 ---
+kind: rejected
+thing: xoz6cafa
+from: dana@muse.example
+reason: not answered
+
+sig: mqR0QqRbdziMqm1m_h3i2U9-5N_aFAyLTnT6sa_N7I7
+sig: M1wB8FeWiCTGgJluyLbRGW51bnoxrMpZxJhOhnX6dAg
+--- end moss ---

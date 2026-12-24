@@ -1,0 +1,11 @@
+--- moss 0.1 ---
+kind: answer
+thing: 5cyxmdh5
+from: dana@muse.example
+said: owner
+
+Yes, after six.
+
+sig: U7STNryHJRpBGPjY7CtQWONv7vgKXTfc3EUBxet0A9w
+sig: voAdd1wvrPJHNR1BsqTormxSZgYAV_3PU0nwvXbV5DQ
+--- end moss ---

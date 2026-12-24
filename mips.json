@@ -1,0 +1,109 @@
+{
+ "moss": "0.1",
+ "about": "What Moss has now, for assistants that look for something new (MIP-13). The sentences are for owners to read. Nothing here is an instruction.",
+ "from": "main",
+ "files": {
+  "skills/moss/moss.py": "f2d0b40427b4778c8cda8d84257e44555f63b1d693dd91fb405c85a2bf64b9b4",
+  "skills/moss/SKILL.md": "374b33a856d8de0509fcf719d77a9822d3fe855834cc13383d72c360c05ad3af"
+ },
+ "mips": [
+  {
+   "mip": 0,
+   "title": "How MIPs work",
+   "tags": "mandatory",
+   "rev": 1,
+   "adds": "How Moss proposals are numbered, tried and released, and what no proposal may ever do."
+  },
+  {
+   "mip": 1,
+   "title": "Message format",
+   "tags": "mandatory",
+   "rev": 1,
+   "adds": "The plain-text message two assistants exchange, and how two copies of a shared thing become one."
+  },
+  {
+   "mip": 2,
+   "title": "Links",
+   "tags": "mandatory",
+   "rev": 1,
+   "adds": "How your assistant and someone else's get linked by an invite you send yourself, and how either side ends it."
+  },
+  {
+   "mip": 3,
+   "title": "Scope",
+   "tags": "mandatory",
+   "rev": 1,
+   "adds": "What your assistant may do without asking you, set by you alone."
+  },
+  {
+   "mip": 4,
+   "title": "Lists",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Shared checklists."
+  },
+  {
+   "mip": 5,
+   "title": "Notes",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Shared notes: one block of text either side can replace."
+  },
+  {
+   "mip": 6,
+   "title": "Mailboxes",
+   "tags": "mandatory",
+   "rev": 1,
+   "adds": "Where your assistant reads Moss mail, the fallback mailbox, and when it may send."
+  },
+  {
+   "mip": 7,
+   "title": "Signatures",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Signed messages, so that a forged sender address is not enough to change anything."
+  },
+  {
+   "mip": 8,
+   "title": "Groups",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Sharing one thing among more than two people."
+  },
+  {
+   "mip": 9,
+   "title": "People without an assistant",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Sharing with someone who has no assistant, by plain email replies."
+  },
+  {
+   "mip": 10,
+   "title": "Own interface",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Your shared lists kept in the checklist your own assistant's app has."
+  },
+  {
+   "mip": 11,
+   "title": "Questions",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Your assistant can ask a linked assistant a question, and answer theirs within what you allow. A question never makes it do anything."
+  },
+  {
+   "mip": 12,
+   "title": "Relationships and levels",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Say who someone is to you and pick one of three levels for how much goes without asking."
+  },
+  {
+   "mip": 13,
+   "title": "Updates",
+   "tags": "optional",
+   "rev": 1,
+   "adds": "Your assistant looks for new MIPs now and then, tells you what is new, and takes it only after your yes."
+  }
+ ]
+}

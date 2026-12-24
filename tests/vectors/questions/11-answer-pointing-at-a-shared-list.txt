@@ -1,0 +1,13 @@
+--- moss 0.1 ---
+kind: answer
+thing: i3sgtfcy
+from: dana@muse.example
+said: owner
+see: 3g442nmh
+
+It is all on the list.
+I added what was missing.
+
+sig: LkoR8IC_f_LpMxNahjTjtxiiwrAxkQ7uWRpRWplo2qe
+sig: YZNeCw0Z-NI_ek-cLDedP_TjH_fNr1YwUiYMAkpjwBg
+--- end moss ---
