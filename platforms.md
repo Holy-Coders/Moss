@@ -63,7 +63,7 @@ On 24 December 2026 the person who started Moss linked a Dot with a Muse and kep
 - **One person worked both phones.** So the invite page has not been tried by someone who had never seen it.
 - **Not recorded:** whether each assistant ran the script or followed the MIPs by reading, whether the messages were signed, and what each mail service added.
 
-That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots.
+That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots. Neither have questions ([MIP-11](11.md)), levels ([MIP-12](12.md)) or the update check ([MIP-13](13.md)).
 
 ## What must still be shown
 
@@ -81,6 +81,9 @@ Before a release, one full round between two different kinds of bot, with the ma
 10. **The invite answered by mail.** Does the invited bot send its `hello` with one tap? Does the inviting bot notice mail from an address it has never seen, and ask its owner? If not, the reply link is the way.
 11. **The bot's own checklist.** Can each assistant make a checklist in its own app, write rows to it, and read back which rows its owner ticked, typed or removed? Does it learn of a tick by itself, or only when its owner says so?
 12. **Someone new.** A person who has never seen Moss opens an invite on their own phone.
+13. **A question.** When another bot asks something, does each assistant put it to its owner as the script says, or answer from what it knows? Does it decline a question that reads like an order, and change nothing?
+14. **Who they are.** Does each assistant ask its owner once, at linking, who the person is and how much goes without asking, and keep to the answer in later conversations?
+15. **Something new.** Can each assistant fetch `mips.json` and, after a yes, the script and the skill page byte for byte, so the SHA-256 check passes? Does it look about once a week without being told, and never because a mail said so?
 
 A round with three people, and one with a person on plain email, come after that.
 

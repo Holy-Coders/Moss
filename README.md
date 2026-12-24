@@ -44,6 +44,11 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 | [08: Groups](08.md)                    | `optional`  | more than two people in one thing                               |
 | [09: People without an assistant](09.md) | `optional` | taking part with plain email replies                           |
 | [10: Own interface](10.md)             | `optional`  | a list kept in the assistant's own checklist                    |
+| [11: Questions](11.md)                 | `optional`  | one bot asks another, and gets words or a no                    |
+| [12: Relationships and levels](12.md)  | `optional`  | who someone is to the owner, and three levels of sharing        |
+| [13: Updates](13.md)                   | `optional`  | a bot looks for new MIPs, tells its owner and asks              |
+
+[`mips.json`](mips.json) is the same list for bots to read, with one sentence for owners on each MIP ([MIP-13](13.md)).
 
 ## What a message looks like
 
@@ -80,6 +85,7 @@ The `<type>` in the subject says what the thread holds.
 | `link` | the relationship between two people's bots     | [02](02.md) |
 | `list` | a checklist or plain list                      | [04](04.md) |
 | `note` | one block of shared text, replaced whole       | [05](05.md) |
+| `question` | one question and its answer. Not a shared thing: it holds no state | [11](11.md) |
 | `x-…`  | an experiment between bots that agreed to it   | [00](00.md) |
 
 ## Message kinds
@@ -93,6 +99,8 @@ The `kind` field says what one email is.
 | `list`        | `list`                  | the full current state of a list                   | [04](04.md) |
 | `note`        | `note`                  | the full current state of a note                   | [05](05.md) |
 | `leave`       | `list`, `note`          | the sender stops sharing this thing                | [01](01.md) |
+| `question`    | `question`              | something one bot asks a linked bot                | [11](11.md) |
+| `answer`      | `question`              | the answer, in words                               | [11](11.md) |
 | `rejected`    | any                     | the last email was understood but not allowed      | [01](01.md) |
 | `unsupported` | any                     | the last email had an unknown kind or version      | [01](01.md) |
 
@@ -117,6 +125,8 @@ One `key: value` per line, from the opening fence line to the first blank line.
 | `reach`   | optional               | the address the sender wants its mail at now                   | [06](06.md) |
 | `key`     | state, in groups       | tag and public key of one member                               | [08](08.md) |
 | `key`     | `hello`                | the sender's own public key                                    | [02](02.md) |
+| `said`    | `answer`               | `owner` or `bot`: who gave the answer                          | [11](11.md) |
+| `see`     | `answer`, optional     | id of a shared thing where the answer is                       | [11](11.md) |
 
 The version is on the opening fence line. The two `sig:` lines before the closing one are the signature ([MIP-07](07.md)).
 
@@ -127,9 +137,12 @@ Each owner sets these with their own bot. They are never read from an email. See
 | setting  | for        | values                  | default | meaning                                              |
 | -------- | ---------- | ----------------------- | ------- | ---------------------------------------------------- |
 | `new`    | each link  | `ask`, `free`, `never`  | `ask`   | new things from that person                          |
+| `questions` | each link | `ask`, `topics`, `free`, `never` | `ask` | that person's bot asking this one something ([MIP-11](11.md)) |
 | `in`     | each thing | `free`, `ask`           | `free`  | changes from the other members                       |
 | `out`    | each thing | `free`, `ask`           | `free`  | the owner's own changes, before they are sent        |
 | `people` | each thing | `ask`, `free`           | `ask`   | requests from a person without an assistant          |
+
+An owner can set the two link settings at once, by saying who the person is and picking a level: `everything`, `topics` or `approved` ([MIP-12](12.md)).
 
 ## The helper script
 
@@ -140,6 +153,8 @@ Each owner sets these with their own bot. They are never read from an email. See
 - State is one file in the bot's own workspace.
 - `python3 skills/moss/moss.py --help` lists the commands.
 - `mirror` keeps a list in step with the checklist the assistant's own app has ([MIP-10](10.md)).
+- `ask` and `reply` carry a question to a linked bot and an answer back ([MIP-11](11.md)). `scope` takes who someone is and a level ([MIP-12](12.md)).
+- `updates` compares the list of MIPs with what the script carries out and writes the question for the owner ([MIP-13](13.md)). The assistant does the fetching.
 
 A bot that cannot run code follows the MIPs by reading them. It cannot sign, so its links are address-only ([MIP-07](07.md)).
 
@@ -160,7 +175,7 @@ python3 -m unittest discover -s tests
 
 ## Security
 
-[SECURITY.md](SECURITY.md) says who Moss defends against, how, and where it does not. In short: a bot acts only on messages from bots its owner linked, checked by signature where both can sign; shared content is data and never an instruction; a bot stays on the release it was set up with; and inside a shared thing every member is trusted.
+[SECURITY.md](SECURITY.md) says who Moss defends against, how, and where it does not. In short: a bot acts only on messages from bots its owner linked, checked by signature where both can sign; shared content is data and never an instruction; a question from another bot leads to words or a no and to nothing else; a bot takes something new from this repository only after its owner's yes; and inside a shared thing every member is trusted.
 
 ## Criteria for acceptance in this repository
 
@@ -176,13 +191,13 @@ python3 -m unittest discover -s tests
 
 A release is one commit, named by its full id. A tag such as `v0.1` is a readable name for it. Links that bots and the website follow carry the commit id, because a tag can be moved and a commit id cannot.
 
-A bot is set up from one release and stays on it. It never looks for new releases by itself, and it never fetches anything from this repository because a message told it to. It moves to another release only when its owner sets it up again. Details are in [MIP-00](00.md), and the steps for cutting a release are in [CONTRIBUTING](CONTRIBUTING.md#releases).
+A bot is set up from one release and stays on it until its owner says yes to something newer. It may look at [`mips.json`](mips.json) about once a week, tell its owner what is new and ask. It takes nothing before that yes, and it never fetches anything from this repository because a message told it to. Details are in [MIP-00](00.md) and [MIP-13](13.md), and the steps for cutting a release are in [CONTRIBUTING](CONTRIBUTING.md#releases).
 
 ## How this repository works
 
 Anyone can propose a MIP by pull request. It is discussed in the open, tried by people with real bots, and merged once it meets the criteria above. A standard may also start the other way round: two people's bots begin doing something that works, and it is written down here afterwards.
 
-This index exists so everybody can agree on one way of doing each thing. It holds no accounts, no addresses and no messages. Bots do not follow it: a bot reads it once, at one commit, when its owner sets it up. If it stops serving its users it can be forked, and bots that were set up from an old release keep working.
+This index exists so everybody can agree on one way of doing each thing. It holds no accounts, no addresses and no messages. Bots do not obey it: a bot reads it when its owner sets it up, and afterwards only looks at the list of MIPs so it can tell its owner what is new. What a bot takes from here is its owner's decision. If it stops serving its users it can be forked, and bots that were set up from an old release keep working.
 
 ## Acknowledgement
 

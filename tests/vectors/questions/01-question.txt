@@ -1,0 +1,10 @@
+--- moss 0.1 ---
+kind: question
+thing: 5cyxmdh5
+from: sam@dotmail.example
+
+Is Thursday evening free for dinner with the Levys?
+
+sig: DLOrkZcPu8rTYi49dSqR5-uWK2KVUUULPTrq5O8xoId
+sig: pB_DWJTUBVNS_iLIL24oIFz7ZWn7G5KkQQFs82PYqCw
+--- end moss ---

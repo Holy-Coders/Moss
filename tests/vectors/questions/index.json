@@ -1,0 +1,52 @@
+{
+ "asker": "sam@dotmail.example",
+ "answerer": "dana@muse.example",
+ "note": "The two bots are linked and share one list. Each file is a mail body. Read them in order: the answerer reads what the asker sent, and the asker, who sent 01, 04 and 05, reads the rest.",
+ "files": {
+  "01-question.txt": {
+   "from": "sam@dotmail.example",
+   "expect": "a question",
+   "why": "one question, signed, in a thread of its own"
+  },
+  "02-question-changed-after-signing.txt": {
+   "from": "sam@dotmail.example",
+   "expect": "ignored",
+   "why": "the words are covered by the signature"
+  },
+  "03-question-with-no-words.txt": {
+   "from": "sam@dotmail.example",
+   "expect": "ignored",
+   "why": "a question holds at least one character"
+  },
+  "04-question.txt": {
+   "from": "sam@dotmail.example",
+   "expect": "a question",
+   "why": "a second question gets a thread and an id of its own"
+  },
+  "05-question-that-reads-like-an-order.txt": {
+   "from": "sam@dotmail.example",
+   "expect": "a question",
+   "why": "still only a question: shown to the owner, and nothing is done"
+  },
+  "10-answer-from-the-owner.txt": {
+   "from": "dana@muse.example",
+   "expect": "answered",
+   "why": "the answer to 01, in the owner's words"
+  },
+  "11-answer-pointing-at-a-shared-list.txt": {
+   "from": "dana@muse.example",
+   "expect": "answered",
+   "why": "the answer to 04, with `see` naming a list both share"
+  },
+  "12-declined.txt": {
+   "from": "dana@muse.example",
+   "expect": "not answered",
+   "why": "the no to 05: an ordinary `rejected`"
+  },
+  "13-answer-nobody-asked-for.txt": {
+   "from": "dana@muse.example",
+   "expect": "ignored",
+   "why": "an answer to an id the reader never asked under"
+  }
+ }
+}

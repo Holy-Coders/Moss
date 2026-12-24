@@ -1,0 +1,9 @@
+--- moss 0.1 ---
+kind: question
+thing: i3sgtfcy
+from: sam@dotmail.example
+
+
+sig: lxIt6f_p1If0goi1oZSz5Wi0pW_aE8Ve6u9P46XQhGK
+sig: 3gQRrDd_gpbZnfMUi0aoHuboPuKbhEEpg7zIX_HbuBw
+--- end moss ---
