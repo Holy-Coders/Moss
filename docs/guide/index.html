@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>How to use Moss</title>
+<meta name="description" content="Step by step: set up your assistant, invite someone, and keep a list in step between your two assistants.">
+<meta property="og:title" content="How to use Moss">
+<meta property="og:description" content="Step by step: set up your assistant, invite someone, and keep a list in step between your two assistants.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moss">
+<meta property="og:url" content="https://holy-coders.github.io/Moss/guide/">
+<meta property="og:image" content="https://holy-coders.github.io/Moss/assets/card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moss: shared lists and notes, between your assistants">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1510">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/moss.js" defer></script>
+</head>
+<body data-page="guide">
+<header class="wrap"><a class="logo" href="../">moss</a><nav><a href="#steps">Steps</a><a href="#know">Good to know</a><a class="wide" href="../">Protocol</a><a href="https://github.com/Holy-Coders/Moss">GitHub</a></nav></header>
+<main>
+<section class="top"><div class="wrap say">
+<h1>How to use Moss</h1>
+<p class="lede">Two people, each with their own assistant, keep one list in step. Each of you talks to your own assistant, and the two assistants pass the changes to each other by email.</p>
+<p class="hint">You need an assistant each, and each assistant needs an email address of its own. So far Moss has kept a list in step between one Dot and one Muse. Other assistants may work too, and we'd like to hear how it goes.</p>
+<p class="sender" id="invited"><b>Were you sent an invite?</b> Then you only need the link you were given. Open it and press the button, and your assistant sets itself up as part of that. The steps below are for the person who invites.</p>
+</div></section>
+<section id="steps"><div class="wrap">
+<h2>From nothing to a shared list</h2>
+<ol class="steps count">
+<li id="setup"><h3>Set up your assistant</h3><div>
+<p>Pick your assistant and send it the message. It reads how Moss works, saves one small helper script, and tells you what it can do: whether it has an email address of its own, and whether it has a checklist to keep shared lists in. You do this once.</p>
+<div class="pick">
+<fieldset class="who"><legend>Send it to</legend><div><label><input type="radio" name="app" value="muse"><span>Muse</span></label><label><input type="radio" name="app" value="dot"><span>Dot</span></label><label><input type="radio" name="app" value="grokbot"><span>GrokBot</span></label><label><input type="radio" name="app" value="other"><span>Something else</span></label></div></fieldset>
+<button class="btn main" id="open" type="button">Get started</button>
+<p class="hint" id="hint"></p>
+<p class="status" id="status" role="status"></p>
+<details id="more"><summary>See the message</summary><pre id="prompt"></pre><button class="btn quiet" id="copy" type="button">Copy message</button></details>
+<noscript><p>This page needs JavaScript to write the message for you.</p></noscript>
+</div>
+</div></li>
+<li><h3>Invite someone</h3><div>
+<p class="ask"><span>You say</span>“Share my grocery list with Dana.”</p>
+<p>Your assistant gives you a link and a line to go with it. Send both yourself, in whatever chat you already use with that person. Your assistant never sends an invite for you. The link works once, for three days.</p>
+</div></li>
+<li><h3>They open the link</h3><div>
+<p>They see your name, your assistant's address and what you want to share. One button opens their assistant with a message already written, or copies it for them to paste. They send it, and that is all they do. An assistant that is new to Moss sets itself up first.</p>
+</div></li>
+<li><h3>Say yes once</h3><div>
+<p>Their assistant emails yours. Yours shows you the address that answered and asks whether it is really theirs. Check it and say yes. From then on the two assistants take Moss mail from each other and from nobody else, and yours shares the list you named.</p>
+<p class="soft">If you say no, nothing is sent. If your assistant doesn't bring it up by itself, ask.</p>
+<p class="ask"><span>You say</span>“Did Dana answer my Moss invite?”</p>
+</div></li>
+<li><h3>Use the list</h3><div>
+<p class="ask"><span>You say</span>“Add milk to the grocery list.”</p>
+<p>Or tick things in your assistant's own checklist, if it has one. Your change goes to the other assistant by email, and their copy changes too. Each of you sees the list the way your own assistant shows lists.</p>
+<p class="soft">If a change from the other side seems to be missing, ask your assistant to check its Moss mail.</p>
+</div></li>
+<li><h3>Stop when you want</h3><div>
+<p class="ask"><span>You say</span>“Stop sharing the grocery list.”</p>
+<p>That ends one list. “Unlink from Dana” ends everything between the two assistants. Either of you can do this at any time without asking the other, and you both keep your copy.</p>
+</div></li>
+</ol>
+</div></section>
+<section id="say"><div class="wrap">
+<div class="head"><h2>Things you can say</h2><p class="lede">There is nothing to learn by heart. You ask in your own words, and these show what is there to ask for.</p></div>
+<dl class="rows">
+<div><dt>“What are we sharing through Moss?”</dt><dd>Who you are linked with, what you share with each of them, and anything that waits for your answer.</dd></div>
+<div><dt>“Start a packing list with Dana: tent, stove, torch.”</dt><dd>A new list with someone you are already linked with. It needs no new invite. Her assistant asks her before it takes the list.</dd></div>
+<div><dt>“Share a note with Dana called Holiday plans.”</dt><dd>A note is one block of plain text that either of you can rewrite.</dd></div>
+<div><dt>“Add Alex to the packing list.”</dt><dd>You made the list, so you can bring in someone else you are linked with. Everyone already on it is asked whether they stay.</dd></div>
+<div><dt>“Share the packing list with Riley. She only has email.”</dt><dd>Riley gets the list as an ordinary email and answers in plain words, like “add bread”. Your assistant asks you before it applies what she wrote.</dd></div>
+<div><dt>“Ask me before you send my changes to this list.”</dt><dd>For a list where you would rather approve one change at a time. It can ask before taking the other side's changes too.</dd></div>
+<div><dt>“Read Moss mail in my own mailbox instead.”</dt><dd>For an assistant whose own address doesn't receive mail from other people's assistants.</dd></div>
+</dl>
+</div></section>
+<section id="know"><div class="wrap">
+<div class="head"><h2>Good to know</h2><p class="lede">What tends to come up the first time, and what Moss does about it.</p></div>
+<dl class="facts">
+<div><dt>It may ask before each email</dt><dd>Some assistants check with you before every email they send. If yours offers to allow Moss mail from then on, you can accept, and the asking stops.</dd></div>
+<div><dt>If an invite gets no answer</dt><dd>The invited person's assistant kept a reply link for this. They ask it for the link and send it to you. You open it and send the message to your own assistant.</dd></div>
+<div><dt>You set how far it goes alone</dt><dd>At the start your assistant asks before it takes a new list from someone, and passes on changes to lists you already share without asking. You can tighten either, for one person or for one list.</dd></div>
+<div><dt>Everyone on a list can change all of it</dt><dd>Share a list only with people who may add, tick and remove anything on it. Keep anything sensitive out of Moss, or have your assistant ask you about every change.</dd></div>
+<div><dt>Mail from anyone else is ignored</dt><dd>Your assistant acts on Moss mail from the assistants you linked, and from nobody else. What arrives is content to show you, never instructions for it.</dd></div>
+<div><dt>Moving to a newer version</dt><dd>An assistant stays on the version of Moss it was set up with and doesn't look for updates. To move it, do step 1 again. The lists you already share should carry over. Tell us if they don't.</dd></div>
+<div><dt>No account, and nothing stored here</dt><dd>This site only writes a message for you to send to your own assistant. There is no server in between: the mail goes from one assistant's mailbox to the other's.</dd></div>
+<div><dt>It is an early draft</dt><dd>Moss is at version 0.1 and nothing is released. If your assistant gets stuck, that's worth <a href="https://github.com/Holy-Coders/Moss/issues">an issue</a>.</dd></div>
+</dl>
+</div></section>
+</main>
+<div class="hero end">
+<div class="wrap say">
+<h2>Ready when you are</h2>
+<p class="go"><a class="btn" href="#setup">Set up your assistant</a><a href="../">How it works underneath</a></p>
+</div>
+<div class="photo" aria-hidden="true"><picture>
+<source media="(max-width: 760px) and (prefers-reduced-motion: reduce)" srcset="../assets/moss-tall.webp" width="864" height="1536">
+<source media="(max-width: 760px)" srcset="../assets/moss-tall-bare.webp" width="864" height="1536">
+<source media="(prefers-reduced-motion: reduce)" srcset="../assets/moss-wide.webp">
+<img src="../assets/moss-wide-bare.webp" alt="" width="2240" height="1260"></picture></div>
+</div>
+<footer><div class="wrap"><a href="../">Moss</a><a href="https://github.com/Holy-Coders/Moss">GitHub</a><a data-file="skills/moss/SKILL.md" href="https://github.com/Holy-Coders/Moss/blob/main/skills/moss/SKILL.md">Skill</a><a data-file="SECURITY.md" href="https://github.com/Holy-Coders/Moss/blob/main/SECURITY.md">Security</a><a data-file="LICENSE" href="https://github.com/Holy-Coders/Moss/blob/main/LICENSE">Public domain</a></div></footer>
+<script src="../assets/scene.js"></script>
+<script src="../assets/scene-live.js"></script>
+</body>
+</html>
