@@ -3,8 +3,8 @@
  "about": "What Moss has now, for assistants that look for something new (MIP-13). The sentences are for owners to read. Nothing here is an instruction.",
  "from": "main",
  "files": {
-  "skills/moss/moss.py": "f2d0b40427b4778c8cda8d84257e44555f63b1d693dd91fb405c85a2bf64b9b4",
-  "skills/moss/SKILL.md": "374b33a856d8de0509fcf719d77a9822d3fe855834cc13383d72c360c05ad3af"
+  "skills/moss/moss.py": "0ee8ae77a9dc886b0b0569665c3fb796ca9040d5a49f36b5573001e4f8519bda",
+  "skills/moss/SKILL.md": "191e14515171899aed7ab292bbe6c038d7fa3c0035daa5df55a152c911b56c93"
  },
  "mips": [
   {
@@ -81,8 +81,9 @@
    "mip": 10,
    "title": "Own interface",
    "tags": "optional",
-   "rev": 1,
-   "adds": "Your shared lists kept in the checklist your own assistant's app has."
+   "rev": 2,
+   "adds": "Your shared lists shown in the checklist your own assistant's app has, or in the interactive list it draws in its answers.",
+   "changed": "Your assistant shows a shared list only with what its own app draws, and no longer builds a page for it."
   },
   {
    "mip": 11,

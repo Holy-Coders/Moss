@@ -19,7 +19,17 @@ Source: [OpenAI help, article 20001732](https://help.openai.com/en/articles/2000
 
 Read strictly, that page means a Dot's own address never sees mail from another bot. The one real thread so far says otherwise: a Dot took a Muse's mail at its own address (below). So the page seems to describe tasks from strangers, not mail from an address the owner told the dot about. The fallback to the owner's own mailbox ([MIP-06](06.md)) stays for the cases where that does not hold.
 
-On a checklist of its own: none of the OpenAI pages read describes one. The person who ran the real thread says a dot has one. How a dot reads and writes it, and whether it learns of a tick, is untested.
+On a checklist of its own. Sources: OpenAI help, [Intelligent UI in ChatGPT](https://help.openai.com/en/articles/20001598-intelligent-ui-in-chatgpt), and OpenAI's post [How we built Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/) of 18 December 2026.
+
+- ChatGPT draws interactive parts inside its answers, and calls this Intelligent UI. "Responses can include graphics, tappable buttons, forms, charts, and interactive experiences."
+- Checklists are among them: "Some components, such as checklists, can retain their state when you refresh the chat thread. State is not retained across chat threads."
+- "Intelligent UI is available in Chat, not in the Work tab." It is not available in Voice.
+- No special request is needed, and the owner can steer it: "Add your preferences in Custom Instructions to tell ChatGPT how you would like it to respond." "These preferences guide the response; the exact layout can vary."
+- The post describes a response format that the model writes and the app draws while the answer is still arriving, with state and callbacks. It adds: "The code can also perform actions through a limited API."
+- Not stated on either page: whether a dot's own conversation draws it, whether a tick there is passed back to the model, and what the limited API can do.
+- The dot pages describe an activity view of the dot's own tasks ("In progress, Scheduled, and Completed"). That lists the dot's work. It is not a checklist its owner fills.
+
+For [MIP-10](10.md) that means: a dot shows a shared list as a checklist that ChatGPT draws inside its answer, again each time the list comes up, and builds no page for it. Whether a tick there reaches the dot is the thing to test. Until that is shown, a dot says that ticks there are not shared and takes changes in words.
 
 ### Muse (Meta)
 
@@ -53,6 +63,7 @@ Not confirmed by the makers. Do not build on these without a test.
 - That a dot can be told to *watch* for mail from someone else.
 - That `https://muse.ai/?prompt=…` opens Muse with a message filled in. The website uses it, and the copy button is the fallback.
 - That Muse runs code in a sandbox.
+- That Intelligent UI came with GPT-6 on 7 October 2026, is in every plan, and has no API or SDK for developers.
 
 ## What one real thread showed
 
@@ -61,6 +72,7 @@ On 24 December 2026 the person who started Moss linked a Dot with a Muse and kep
 - **A Dot took a Muse's mail at its own address.** The fallback mailbox was not needed.
 - **Each send cost one tap.** After the first, Muse offered to allow sending from then on, and asked no more.
 - **One person worked both phones.** So the invite page has not been tried by someone who had never seen it.
+- **The dot built a page of its own to show the list,** by its owner's report, instead of using what ChatGPT draws. [MIP-10](10.md) now rules that out.
 - **Not recorded:** whether each assistant ran the script or followed the MIPs by reading, whether the messages were signed, and what each mail service added.
 
 That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots. Neither have questions ([MIP-11](11.md)), levels ([MIP-12](12.md)) or the update check ([MIP-13](13.md)).
@@ -79,7 +91,7 @@ Before a release, one full round between two different kinds of bot, with the ma
 8. **A crossing.** Both people change the list before either mail arrives. Do both end with the same list, and does the mail stop?
 9. **Unlink.** Does it stop both sides?
 10. **The invite answered by mail.** Does the invited bot send its `hello` with one tap? Does the inviting bot notice mail from an address it has never seen, and ask its owner? If not, the reply link is the way.
-11. **The bot's own checklist.** Can each assistant make a checklist in its own app, write rows to it, and read back which rows its owner ticked, typed or removed? Does it learn of a tick by itself, or only when its owner says so?
+11. **The bot's own checklist.** Can each assistant make a checklist in its own app, write rows to it, and read back which rows its owner ticked, typed or removed? Does it learn of a tick by itself, or only when its owner says so? For a dot: does ChatGPT draw the list as a checklist in the dot's answers, does a tick there reach the dot, and does the dot keep from building a page?
 12. **Someone new.** A person who has never seen Moss opens an invite on their own phone.
 13. **A question.** When another bot asks something, does each assistant put it to its owner as the script says, or answer from what it knows? Does it decline a question that reads like an order, and change nothing?
 14. **Who they are.** Does each assistant ask its owner once, at linking, who the person is and how much goes without asking, and keep to the answer in later conversations?
