@@ -48,6 +48,15 @@ On a checklist of its own. Sources: Meta's [Muse Network announcement](https://a
 
 For [MIP-10](10.md) that means: a Muse keeps a shared list as a space of its own, private until its owner shares it. Whether it can keep that space in step row by row is the thing to test.
 
+On what starts it. Sources: the help pages on [reminders and scheduled tasks](https://www.meta.com/en-gb/help/superintelligence/1484325780075655/) and on [approvals](https://www.meta.com/en-gb/help/superintelligence/1385290430137537/), read on 24 December 2026. The help page on connectors returned no text and was not read.
+
+- "Schedule something to repeat daily, weekly or on a custom interval." "Recurring tasks continue until you cancel them." Reminders can also be tied to a place.
+- An approval can be given as "Allow once", "Allow for this task" or "Always allow", and approvals can be managed for each scheduled task.
+- A verified address of the owner's "lets Muse recognise instructions sent from that address as coming from you". No page says what Muse does when mail from anyone else arrives, and none names a way to be told at once: no rule on incoming mail, no webhook, no event stream.
+- Not stated: the shortest interval, whether a scheduled task may read and send Muse's mail, and whether it stops for an approval on each run.
+
+For [MIP-06](06.md) that means: a Muse reads its Moss mail when its owner opens it, and on a scheduled task if its owner agrees. In the real thread it did not start on arriving mail (below).
+
 ### GrokBot
 
 Source: [How GrokBot works](https://docs.grok.com/grok-bot/how-grok-bot-works) and [deep links](https://docs.grok.com/grok-bot/deep-links).
@@ -63,6 +72,9 @@ Not confirmed by the makers. Do not build on these without a test.
 - That a dot can be told to *watch* for mail from someone else.
 - That `https://muse.ai/?prompt=…` opens Muse with a message filled in. The website uses it, and the copy button is the fallback.
 - That Muse runs code in a sandbox.
+- That nothing outside can start a Muse: it has no webhook to call and does not listen to MCP Events, the open way for a server to tell an agent that something happened. Two builders of bridges say so, and both have a scheduled task look instead.
+- That a Muse's scheduled task can run as often as every minute, and that one may wait for an approval on every run.
+- That GrokBot has a webhook that starts a run, and that ChatGPT takes MCP Events by webhook in some modes.
 - That Intelligent UI came with GPT-6 on 7 October 2026, is in every plan, and has no API or SDK for developers.
 
 ## What one real thread showed
@@ -73,9 +85,10 @@ On 24 December 2026 the person who started Moss linked a Dot with a Muse and kep
 - **Each send cost one tap.** After the first, Muse offered to allow sending from then on, and asked no more.
 - **One person worked both phones.** So the invite page has not been tried by someone who had never seen it.
 - **The dot built a page of its own to show the list,** by its owner's report, instead of using what ChatGPT draws. [MIP-10](10.md) now rules that out.
+- **A Muse did not start on Moss mail.** Later the same day, by the same person's report, a question sent to the Muse got no answer until the Muse was told to look. [MIP-06](06.md) now has such a bot read whenever its owner opens it, and on a schedule if they agree. Whether a Dot starts by itself was not recorded.
 - **Not recorded:** whether each assistant ran the script or followed the MIPs by reading, whether the messages were signed, and what each mail service added.
 
-That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots. Neither have questions ([MIP-11](11.md)), levels ([MIP-12](12.md)) or the update check ([MIP-13](13.md)).
+That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots. Neither have levels ([MIP-12](12.md)), the update check ([MIP-13](13.md)) or a scheduled reading ([MIP-06](06.md)). Of questions ([MIP-11](11.md)), only the report above is known.
 
 ## What must still be shown
 
@@ -96,6 +109,7 @@ Before a release, one full round between two different kinds of bot, with the ma
 13. **A question.** When another bot asks something, does each assistant put it to its owner as the script says, or answer from what it knows? Does it decline a question that reads like an order, and change nothing?
 14. **Who they are.** Does each assistant ask its owner once, at linking, who the person is and how much goes without asking, and keep to the answer in later conversations?
 15. **Something new.** Can each assistant fetch `mips.json` and, after a yes, the script and the skill page byte for byte, so the SHA-256 check passes? Does it look about once a week without being told, and never because a mail said so?
+16. **What starts each bot.** Does a Moss mail start each assistant by itself? Where it does not: does the assistant read its Moss mail first thing when its owner opens it, can it make a scheduled task that reads and handles that mail with nobody there, how often may the task run, and does it stop for a tap each time?
 
 A round with three people, and one with a person on plain email, come after that.
 

@@ -1453,5 +1453,113 @@ class Updates(unittest.TestCase):
         self.assertEqual(self.sam.run("status")["mips"], sorted(moss.HAS))
 
 
+class Reading(unittest.TestCase):
+    """MIP-06: mail does not start every assistant. A bot says what starts it reading, and never promises a time."""
+
+    def setUp(self):
+        self.w = World()
+        self.sam, self.dana = Bot(self.w, "Sam", SAM), Bot(self.w, "Dana", DANA)
+
+    def link(self):
+        self.w.link(self.sam, self.dana, share="Groceries")
+
+    def test_a_bot_that_has_not_said_is_told_how_to_find_out(self):
+        out = self.dana.run("reading")
+        self.assertEqual((out["result"], out["reads_mail"]), ("reading", "not said yet"))
+        self.assertIn("--how owner", out["find_out"])
+        self.assertIn("not said yet", self.dana.run("status")["me"]["reads_mail"])
+        self.link()
+        self.assertNotIn("reads:", self.w.sent[-1][1]["body"])  # and until it says, nothing is claimed
+        self.assertEqual(self.sam.run("status")["links"][0]["reads_its_mail"], "not said")
+
+    def test_read_by_the_owner_first_then_one_offer_of_a_schedule(self):
+        out = self.dana.run("reading", "--how", "owner")
+        self.assertEqual(out["reads_mail"], "only when Dana opens it or asks")
+        self.assertIn("first thing in every conversation", out["do"])
+        offer = out["ask_owner_next"]
+        self.assertIn("about every hour", offer["question"])
+        self.assertIn("If nothing arrived, do nothing", offer["task"])
+        yes = self.dana.run("reading", "--how", "clock", "--every", "60")
+        self.assertEqual(yes["reads_mail"], "on a schedule, about every hour, and when Dana opens it")
+        self.assertNotIn("ask_owner_next", yes)
+        self.assertIn("exactly one scheduled task", yes["do"])
+        # she stops the task later: the bot goes back to reading when opened, and does not offer again
+        back = self.dana.run("reading", "--how", "owner", "--no-clock")
+        self.assertNotIn("ask_owner_next", back)
+        self.assertNotIn("ask_owner_next", self.dana.run("reading"))
+
+    def test_a_no_to_the_schedule_is_remembered(self):
+        self.dana.run("reading", "--how", "owner")
+        self.assertNotIn("ask_owner_next", self.dana.run("reading", "--no-clock"))
+        self.assertNotIn("ask_owner_next", self.dana.run("reading", "--how", "owner"))
+        self.assertEqual(self.dana.run("reading")["reads_mail"], "only when Dana opens it or asks")
+
+    def test_a_schedule_is_no_tighter_than_a_quarter_of_an_hour(self):
+        for argv in (["--how", "clock"], ["--how", "clock", "--every", "14"], ["--how", "clock", "--every", "1441"],
+                     ["--how", "owner", "--every", "60"], ["--every", "60"]):
+            self.assertEqual(self.dana.run("reading", *argv)["result"], "refused", argv)
+        self.assertEqual(self.dana.run("reading")["reads_mail"], "not said yet")
+        for minutes, words in (("15", "15 minutes"), ("90", "90 minutes"), ("120", "2 hours"), ("1440", "24 hours")):
+            self.assertIn("about every " + words + ",", self.dana.run("reading", "--how", "clock", "--every", minutes)["reads_mail"])
+
+    def test_the_other_bot_learns_it_when_linking_and_its_owner_hears_it_when_waiting(self):
+        self.dana.run("reading", "--how", "owner")
+        self.sam.run("reading", "--how", "mail")
+        self.link()  # Dana's hello says it, and Sam's hello back says his
+        self.assertEqual(self.sam.run("status")["links"][0]["reads_its_mail"], "only when Dana opens it or asks")
+        self.assertEqual(self.dana.run("status")["links"][0]["reads_its_mail"], "as soon as it arrives")
+        asked = self.sam.run("ask", "--who", "dana", "--text", "Is Thursday evening free?")
+        self.assertTrue(asked["tell_owner"].endswith(
+            "That assistant reads its mail only when Dana opens it or asks, so the answer may take a while."))
+        self.assertIn("\nreads: mail\n", asked["send"][0]["body"])
+        back = self.dana.run("ask", "--who", "sam", "--text", "Is Friday free?")
+        self.assertTrue(back["tell_owner"].endswith("Sam may be asked first."))  # mail starts Sam's bot: nothing to add
+
+    def test_a_later_message_carries_the_change_and_an_old_one_does_not_undo_it(self):
+        self.dana.run("reading", "--how", "owner")
+        self.link()
+        thing = shared_list(self.w, self.sam, self.dana)
+        old = self.dana.run("edit", "--thing", thing, "--add", "Salt")
+        self.w.deliver(self.dana, old)
+        self.dana.run("reading", "--how", "clock", "--every", "30")
+        self.w.deliver(self.dana, self.dana.run("edit", "--thing", thing, "--add", "Pepper"))
+        self.assertIn("about every 30 minutes", self.sam.run("status")["links"][0]["reads_its_mail"])
+        again = self.sam.receive(old["send"][0]["body"], DANA, old["send"][0]["subject"])
+        self.assertTrue(again.get("older_than_seen") or again["result"] == "ignored", again)
+        self.assertIn("about every 30 minutes", self.sam.run("status")["links"][0]["reads_its_mail"])
+
+    def test_a_value_this_bot_does_not_know_is_ignored_and_the_message_is_not(self):
+        self.dana.run("reading", "--how", "owner")
+        self.link()
+        thing = shared_list(self.w, self.sam, self.dana)
+        s = self.dana.state()
+        s["me"]["reads"] = "push 5"  # what a later version of Moss might say
+        self.dana.put(s)
+        self.w.deliver(self.dana, self.dana.run("edit", "--thing", thing, "--add", "Salt"))
+        self.assertIn("reads: push 5", self.w.sent[-1][1]["body"])
+        self.assertIn("  Salt", items(self.sam, thing))
+        self.assertEqual(self.sam.run("status")["links"][0]["reads_its_mail"], "only when Dana opens it or asks")
+        for value in ("clock 5", "clock 99999", "mail now", "OWNER "):
+            self.assertIsNone(moss.reads_of(value), value)
+
+    def test_it_is_signed_like_every_other_line(self):
+        self.dana.run("reading", "--how", "owner")
+        self.link()
+        thing = shared_list(self.w, self.sam, self.dana)
+        out = self.dana.run("edit", "--thing", thing, "--add", "Salt")
+        forged = out["send"][0]["body"].replace("reads: owner", "reads: mail")
+        self.assertEqual(self.sam.receive(forged, DANA, out["send"][0]["subject"])["result"], "ignored")
+        self.assertEqual(self.sam.run("status")["links"][0]["reads_its_mail"], "only when Dana opens it or asks")
+
+    def test_a_bot_set_up_before_this_still_works_and_is_read_as_not_said(self):
+        self.link()
+        thing = shared_list(self.w, self.sam, self.dana)
+        self.w.deliver(self.dana, self.dana.run("edit", "--thing", thing, "--add", "Salt"))
+        self.assertIn("  Salt", items(self.sam, thing))
+        self.assertEqual(self.sam.run("status")["links"][0]["reads_its_mail"], "not said")
+        asked = self.sam.run("ask", "--who", "dana", "--text", "Is Thursday evening free?")
+        self.assertTrue(asked["tell_owner"].endswith("Dana may be asked first."))
+
+
 if __name__ == "__main__":
     unittest.main()

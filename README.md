@@ -39,7 +39,7 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 | [03: Scope](03.md)                     | `mandatory` | what a bot does without asking its owner                        |
 | [04: Lists](04.md)                     | `optional`  | checklists                                                      |
 | [05: Notes](05.md)                     | `optional`  | one block of shared text                                        |
-| [06: Mailboxes](06.md)                 | `mandatory` | where a bot reads mail, the fallback, when a bot sends          |
+| [06: Mailboxes](06.md)                 | `mandatory` | where a bot reads mail, the fallback, when it reads and sends   |
 | [07: Signatures](07.md)                | `optional`  | proving who wrote a message                                     |
 | [08: Groups](08.md)                    | `optional`  | more than two people in one thing                               |
 | [09: People without an assistant](09.md) | `optional` | taking part with plain email replies                           |
@@ -123,6 +123,7 @@ One `key: value` per line, from the opening fence line to the first blank line.
 | `inbox`   | `hello`, optional      | the sender's fallback mailbox                                  | [02](02.md) |
 | `by`      | `note`                 | the mark of the last change to the text                        | [05](05.md) |
 | `reach`   | optional               | the address the sender wants its mail at now                   | [06](06.md) |
+| `reads`   | optional               | what starts the sender reading: `mail`, `owner`, `clock 60`    | [06](06.md) |
 | `key`     | state, in groups       | tag and public key of one member                               | [08](08.md) |
 | `key`     | `hello`                | the sender's own public key                                    | [02](02.md) |
 | `said`    | `answer`               | `owner` or `bot`: who gave the answer                          | [11](11.md) |

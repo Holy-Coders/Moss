@@ -298,7 +298,29 @@ sig: XM-8vpXczmh4bbg5Zaew_C7b3YoD2LllMPJBtVzLqCQ
 
 Dana hears about it at once: *Sam's assistant asked: “What do we still need for Saturday?” I answered without asking you: “Candles and lemonade. I put both on the list.”* Had the question been about anything outside her topics, or about one of the subjects that are always hers, her bot would have asked her first.
 
-## 11. Something new
+## 11. Mail that waits
+
+Sam's question in step 10 reached Dana's mailbox in seconds. Whether her bot saw it then is another matter. Mail starts some assistants and not others ([MIP-06](06.md)), and Dana's is one of the others, so every message it sends says how it reads:
+
+```
+kind: answer
+thing: yxzhkr2y
+from: dana@muse.example
+reads: owner
+said: owner
+```
+
+Sam's bot remembers that for the link. The next time Sam asks for something only Dana's side can tell, it says: *Asked Dana's assistant. The answer comes by mail, and Dana may be asked first. That assistant reads its mail only when Dana opens it or asks, so the answer may take a while.*
+
+On Dana's side her bot reads its Moss mail first thing whenever she opens it. It also asks her, once:
+
+> I only see Moss mail when you open me or ask me to look. Shall I also look on a schedule, about every hour? Each look uses a little of what I am allowed to do for you, and you can stop it whenever you like.
+
+She says yes. Her bot makes one scheduled task in its own app, and from then on its messages say `reads: clock 60`. A scheduled look that finds nothing does nothing and tells her nothing. One that finds Sam's question handles it as in step 10: it asks her, or answers within what she allowed.
+
+Nothing here lets Sam's side start Dana's bot. No Moss message can, and her bot never has Moss mail made to look as if it came from her.
+
+## 12. Something new
 
 About once a week Sam's bot reads the list of MIPs in the repository ([MIP-13](13.md)). One day the list names a MIP the bot does not have. It fetches nothing more and asks Sam:
 
@@ -306,7 +328,7 @@ About once a week Sam's bot reads the list of MIPs in the repository ([MIP-13](1
 
 If Sam says no, nothing changes and he is not asked about it again. If he says yes, the bot fetches the two files, checks them against the numbers in the list, reads the new script, and only then replaces what it had. Dana's bot can stay as it is: the two keep working together either way. There is no MIP-14 yet. The sentence is an example of what a list entry looks like.
 
-## 12. Unlink
+## 13. Unlink
 
 Dana ends the link. Her bot first leaves what the two share, then says so in the link's thread:
 
