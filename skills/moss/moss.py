@@ -5,7 +5,7 @@ The assistant talks to its owner and to its mail tool. This script does the
 parts that must come out the same every time: reading a message, checking who
 sent it, checking what the owner allowed, merging, and keeping state.
 
-It needs Python 3.8 or later and nothing else. It never opens a network
+It needs Python 3.10 or later and nothing else. It never opens a network
 connection and never sends mail: it prints what to send, as JSON, and the
 assistant sends it. State lives in one file, moss_state.json, in the folder
 named by --home or $MOSS_HOME (default: ~/.moss). That file holds the bot's

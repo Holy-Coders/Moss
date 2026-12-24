@@ -132,7 +132,7 @@ Each owner sets these with their own bot. They are never read from an email. See
 
 [`skills/moss/moss.py`](skills/moss/moss.py) does the parts that must come out the same every time: reading a message, checking who sent it, applying the owner's scope, merging, signing, and keeping state. The assistant talks to its owner and to its mail tool, and the script does the rest.
 
-- One file, Python 3.8 or later, standard library only.
+- One file, Python 3.10 or later, standard library only.
 - It never opens a network connection and never sends mail. It prints what to send, as JSON.
 - State is one file in the bot's own workspace.
 - `python3 skills/moss/moss.py --help` lists the commands.

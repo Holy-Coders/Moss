@@ -12,8 +12,10 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.8", "3.12"]
+        # the oldest and the newest Python the runner offers
+        python: ["3.10", "3.15"]
     steps:
       # This repository uses SHA-256 commit ids, which actions/checkout@v4 cannot fetch
       # (it starts a SHA-1 repository). Plain git can, and the repository is public.
