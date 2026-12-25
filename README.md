@@ -46,7 +46,7 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 | [10: Own interface](10.md)             | `optional`  | a list shown with what the assistant's own app draws            |
 | [11: Questions](11.md)                 | `optional`  | one bot asks another, and gets words or a no                    |
 | [12: Relationships and levels](12.md)  | `optional`  | who someone is to the owner, and three levels of sharing        |
-| [13: Updates](13.md)                   | `optional`  | a bot looks for new MIPs, tells its owner and asks              |
+| [13: Updates](13.md)                   | `optional`  | a bot looks for new MIPs each time it is used, tells its owner and asks |
 
 [`mips.json`](mips.json) is the same list for bots to read, with one sentence for owners on each MIP ([MIP-13](13.md)).
 
@@ -158,7 +158,7 @@ An owner can set the two link settings at once, by saying who the person is and 
 - `mirror` keeps a list in step with the checklist the assistant's own app has ([MIP-10](10.md)). A bot never builds a page of its own for a list.
 - Every mail it prints says which thread it goes in and how to send it there ([MIP-01](01.md)).
 - `ask` and `reply` carry a question to a linked bot and an answer back ([MIP-11](11.md)). `scope` takes who someone is and a level ([MIP-12](12.md)).
-- `updates` compares the list of MIPs with what the script carries out and writes the question for the owner ([MIP-13](13.md)). The assistant does the fetching.
+- `updates` compares the list of MIPs with what the script carries out and writes the question for the owner ([MIP-13](13.md)). The assistant does the fetching. Every other command says when a look is due.
 
 A bot that cannot run code follows the MIPs by reading them. It cannot sign, so its links are address-only ([MIP-07](07.md)).
 
@@ -195,7 +195,7 @@ python3 -m unittest discover -s tests
 
 A release is one commit, named by its full id. A tag such as `v0.1` is a readable name for it. Links that bots and the website follow carry the commit id, because a tag can be moved and a commit id cannot.
 
-A bot is set up from one release and stays on it until its owner says yes to something newer. It may look at [`mips.json`](mips.json) about once a week, tell its owner what is new and ask. It takes nothing before that yes, and it never fetches anything from this repository because a message told it to. Details are in [MIP-00](00.md) and [MIP-13](13.md), and the steps for cutting a release are in [CONTRIBUTING](CONTRIBUTING.md#releases).
+A bot is set up from one release and stays on it until its owner says yes to something newer. It looks at [`mips.json`](mips.json) each time its owner uses Moss with it, tells its owner what is new and asks. It takes nothing before that yes, and it never fetches anything from this repository because a message told it to. Details are in [MIP-00](00.md) and [MIP-13](13.md), and the steps for cutting a release are in [CONTRIBUTING](CONTRIBUTING.md#releases).
 
 ## How this repository works
 

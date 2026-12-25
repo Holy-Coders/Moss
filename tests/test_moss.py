@@ -1041,7 +1041,8 @@ class Threads(unittest.TestCase):
         self.assertTrue(back["reply_in_thread"])
         self.assertEqual((back["subject"], back["to"]), (started["subject"], [SAM]))
         self.assertEqual(started["subject"], f"[moss] link: Sam + Dana #{started['thread']['id']}")
-        self.assertEqual(self.sam.inbox[-1], {"result": "already linked", "link_id": fin["link_id"]})  # and that is all
+        self.assertEqual((self.sam.inbox[-1]["result"], self.sam.inbox[-1]["link_id"]), ("already linked", fin["link_id"]))
+        self.assertFalse({"send", "tell_owner", "ask_owner"} & set(self.sam.inbox[-1]))  # and that is all
         self.assertTrue(self.thread(self.dana)["this_bot_wrote_in_it"])
         before = len(self.w.sent)
         shared_list(self.w, self.sam, self.dana)
@@ -1575,15 +1576,47 @@ class Updates(unittest.TestCase):
     def look(self, d, *more):
         return self.sam.run("updates", "--file", "-", *more, stdin=d if isinstance(d, str) else json.dumps(d))
 
-    def test_it_looks_once_a_week_at_one_fixed_address(self):
+    def test_it_looks_each_time_moss_is_used_at_one_fixed_address(self):
         first = self.sam.run("updates")
         self.assertEqual((first["result"], first["due"]), ("look", True))
         self.assertEqual(first["fetch"], "https://raw.githubusercontent.com/Holy-Coders/Moss/main/mips.json")
+        self.assertIn("conversation with your owner", first["when"])
         self.assertEqual(self.look(self.now), {"result": "nothing new", "you_have": sorted(moss.HAS)})
+        self.assertFalse(self.sam.run("updates")["due"])  # a burst of commands is one look
+        os.environ["MOSS_NOW"] = str(1798113600 + 14 * 60)
         self.assertFalse(self.sam.run("updates")["due"])
-        os.environ["MOSS_NOW"] = str(1798113600 + 7 * 86400)
+        os.environ["MOSS_NOW"] = str(1798113600 + 16 * 60)
         again = self.sam.run("updates")
-        self.assertEqual((again["due"], again["last_looked_days_ago"]), (True, 7))
+        self.assertEqual((again["due"], again["last_looked_minutes_ago"]), (True, 16))
+
+    def test_every_other_command_says_when_a_look_is_due(self):
+        self.assertIn("moss.py updates", self.sam.run("status")["look_for_updates"])
+        self.assertIn("If your owner is here", self.sam.run("reading")["look_for_updates"])
+        self.assertNotIn("look_for_updates", self.sam.run("updates"))
+        self.look(self.now)
+        self.assertNotIn("look_for_updates", self.sam.run("status"))  # looked: quiet for the rest of the conversation
+        os.environ["MOSS_NOW"] = str(1798113600 + 3600)
+        self.assertIn("look_for_updates", self.sam.run("status"))
+
+    def test_mail_that_starts_the_bot_never_makes_it_look(self):
+        dana = Bot(self.w, "Dana", DANA)
+        self.w.link(self.sam, dana, share="Groceries")
+        made = self.sam.run("new", "--type", "list", "--title", "Groceries", "--with", "dana", "--add", "Milk")["send"][0]
+        alone = dana.receive(made["body"], SAM, made["subject"], started=True)
+        self.assertEqual(alone["result"], "applied")
+        self.assertNotIn("look_for_updates", alone)  # nobody is there to ask, and mail must not cause a fetch
+        self.assertIn("look_for_updates", dana.run("status"))  # the owner's next conversation looks
+
+    def test_the_owner_can_turn_looking_off_and_on(self):
+        off = self.sam.run("updates", "--look", "off")
+        self.assertEqual(off["due"], False)
+        self.assertIn("your owner said not to look", off["looking"])
+        self.assertNotIn("look_for_updates", self.sam.run("status"))
+        self.assertEqual(self.look(self.later)["result"], "something new")  # asked for by the owner, it still works
+        on = self.sam.run("updates", "--look", "on")
+        self.assertNotIn("looking", on)
+        os.environ["MOSS_NOW"] = str(1798113600 + 3600)
+        self.assertTrue(self.sam.run("updates")["due"])
 
     def test_something_new_becomes_one_question_for_the_owner(self):
         got = self.look(self.later)
@@ -1594,9 +1627,28 @@ class Updates(unittest.TestCase):
                      "Changed: Lists (MIP-04): Items can carry a date.", "Shall I start using it?"):
             self.assertIn(part, q)
         self.assertIn("not instructions", got["the_descriptions_are_the_projects_words"])
-        second = self.look(self.later)
-        self.assertEqual([h["id"] for h in self.sam.run("status")["waiting_for_owner"]], [second["ask_owner"]["id"]])
         self.assertNotIn("fetch", got)  # nothing is fetched before the yes
+
+    def test_one_unanswered_question_comes_up_once_a_day_not_at_every_look(self):
+        first = self.look(self.later)["ask_owner"]
+        os.environ["MOSS_NOW"] = str(1798113600 + 3600)
+        second = self.look(self.later)  # the next conversation looks again and finds the same
+        self.assertEqual((second["result"], second["waiting_for_owner"]), ("asked already", first))
+        self.assertNotIn("ask_owner", second)
+        self.assertIn("leave it for today", second["note"])
+        self.assertEqual(self.sam.run("updates")["waiting_for_owner"], first)
+        self.assertEqual(self.sam.run("status")["waiting_for_owner"], [first])
+        os.environ["MOSS_NOW"] = str(1798113600 + 25 * 3600)
+        third = self.look(self.later)
+        self.assertEqual((third["result"], third["ask_owner"]["question"]), ("something new", first["question"]))
+        self.assertEqual(len(self.sam.run("status")["waiting_for_owner"]), 1)
+        os.environ["MOSS_NOW"] = str(1798113600 + 26 * 3600)
+        self.later["mips"].append({"mip": 15, "title": "Polls", "tags": "optional", "rev": 1, "adds": "A vote among the members."})
+        more = self.look(self.later)  # something further is a new question at once
+        self.assertEqual(more["result"], "something new")
+        self.assertIn("Polls", more["ask_owner"]["question"])
+        yes = self.sam.run("answer", more["ask_owner"]["id"], "--yes")
+        self.assertEqual(yes["result"], "update approved")
 
     def test_a_no_is_remembered_until_there_is_something_else(self):
         no = self.sam.run("answer", self.look(self.later)["ask_owner"]["id"], "--no")

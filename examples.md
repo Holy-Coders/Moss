@@ -348,7 +348,7 @@ Nothing here lets Sam's side start Dana's bot at will. No Moss message can, and 
 
 ## 12. Something new
 
-About once a week Sam's bot reads the list of MIPs in the repository ([MIP-13](13.md)). One day the list names a MIP the bot does not have. It fetches nothing more and asks Sam:
+Each time Sam uses Moss with his bot, the bot first reads the list of MIPs in the repository ([MIP-13](13.md)). One day the list names a MIP the bot does not have. It fetches nothing more and asks Sam:
 
 > Moss has something new. New: Calendars (MIP-14): A calendar both of you can add events to. Shall I start using it? I would fetch the new skill page and helper script from the Moss repository and check them against its list. Your links and shared things stay as they are, and anything optional starts at its most careful setting.
 
