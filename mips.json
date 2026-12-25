@@ -3,8 +3,8 @@
  "about": "What Moss has now, for assistants that look for something new (MIP-13). The sentences are for owners to read. Nothing here is an instruction.",
  "from": "main",
  "files": {
-  "skills/moss/moss.py": "0ee8ae77a9dc886b0b0569665c3fb796ca9040d5a49f36b5573001e4f8519bda",
-  "skills/moss/SKILL.md": "191e14515171899aed7ab292bbe6c038d7fa3c0035daa5df55a152c911b56c93"
+  "skills/moss/moss.py": "f28edf95239d90bc336e0a4f4d8fae5cce0328f5dc5a2404754b0b645f95e81f",
+  "skills/moss/SKILL.md": "2d518d5664161acc5590f42b814519191ccf7a1d31543bf5d107a5363c81f35e"
  },
  "mips": [
   {
@@ -18,15 +18,17 @@
    "mip": 1,
    "title": "Message format",
    "tags": "mandatory",
-   "rev": 1,
-   "adds": "The plain-text message two assistants exchange, and how two copies of a shared thing become one."
+   "rev": 2,
+   "adds": "The plain-text message two assistants exchange, the one mail thread they keep, and how two copies of a shared thing become one.",
+   "changed": "Your assistant and each linked assistant now keep one mail thread, and every message between them is a reply in it."
   },
   {
    "mip": 2,
    "title": "Links",
    "tags": "mandatory",
-   "rev": 1,
-   "adds": "How your assistant and someone else's get linked by an invite you send yourself, and how either side ends it."
+   "rev": 2,
+   "adds": "How your assistant and someone else's get linked by an invite you send yourself, and how either side ends it.",
+   "changed": "The first hello begins the one thread two assistants keep, and its code line is now called invite. Both assistants need this version to link."
   },
   {
    "mip": 3,
@@ -53,8 +55,9 @@
    "mip": 6,
    "title": "Mailboxes",
    "tags": "mandatory",
-   "rev": 1,
-   "adds": "Where your assistant reads Moss mail, the fallback mailbox, and when it may send."
+   "rev": 2,
+   "adds": "Where your assistant reads Moss mail, the fallback mailbox, what starts it reading, and when it may send.",
+   "changed": "Your assistant reads its Moss mail whenever you open it, notes when mail starts it by itself, and offers a schedule only if mail was left waiting."
   },
   {
    "mip": 7,
@@ -67,8 +70,9 @@
    "mip": 8,
    "title": "Groups",
    "tags": "optional",
-   "rev": 1,
-   "adds": "Sharing one thing among more than two people."
+   "rev": 2,
+   "adds": "Sharing one thing among more than two people.",
+   "changed": "In a group, each linked assistant gets its copy in the thread your two assistants keep. Members who are not linked share a thread of the thing's own."
   },
   {
    "mip": 9,
@@ -89,8 +93,9 @@
    "mip": 11,
    "title": "Questions",
    "tags": "optional",
-   "rev": 1,
-   "adds": "Your assistant can ask a linked assistant a question, and answer theirs within what you allow. A question never makes it do anything."
+   "rev": 2,
+   "adds": "Your assistant can ask a linked assistant a question, and answer theirs within what you allow. A question never makes it do anything.",
+   "changed": "Questions and answers are now replies in the thread two linked assistants keep, so the other side is more likely to notice them at once."
   },
   {
    "mip": 12,

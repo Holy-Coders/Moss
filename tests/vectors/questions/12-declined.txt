@@ -1,3 +1,5 @@
+Dana's assistant does not answer a question from Sam's assistant.
+
 --- moss 0.1 ---
 kind: rejected
 thing: xoz6cafa
