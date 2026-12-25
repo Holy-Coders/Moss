@@ -2,6 +2,8 @@ Hi Dana,
 
 Sam's assistant here.
 
+Groceries: sam added Bread from the bakery on the corner, the seeded one, an…
+
 --- moss 0.1 ---
 kind: list
 thing: 3g442nmh

@@ -50,7 +50,7 @@ RELATIONS = {"partner": ("topics", ["home", "family", "children", "calendar", "s
 # MIP-06: a scheduled reading of Moss mail comes this many minutes apart, at least and at most.
 CLOCK = (15, 1440)
 # MIP-13: the MIPs this file carries out and the revision of each, as in mips.json in the repository.
-HAS = {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2, 7: 1, 8: 1, 9: 1, 10: 2, 11: 1, 12: 1, 13: 1}
+HAS = {0: 1, 1: 2, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 1, 8: 2, 9: 1, 10: 2, 11: 2, 12: 1, 13: 1}
 HOME = "https://raw.githubusercontent.com/Holy-Coders/Moss/"
 FILES = ("skills/moss/moss.py", "skills/moss/SKILL.md")
 LOOK_EVERY = 7 * 24 * 3600
@@ -185,6 +185,15 @@ RE_CODE = r"[a-z2-7]{16}"
 RE_KEY = r"[A-Za-z0-9_-]{43}"
 RE_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 RE_LOCAL = r"[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*"
+RE_MAIL_ID = r"<?[^\s<>]{3,240}>?"
+# MIP-01: how a mail is sent, said with every mail the script prints.
+HOW = {"reply": "Send it as a reply in the thread whose subject ends in #%s: to the newest mail there, or to the one "
+                "reply_to names. Leave the subject as it is, send to this address only, and quote nothing.",
+       "start": "Send it as a new mail with exactly this subject.",
+       "find": "Send it as a reply in the thread whose subject ends in #%s, if your mailbox has one. If it has none, "
+               "send a new mail with exactly this subject."}
+# Some mail tools put a placeholder where a code, a key or a signature was. Such a mail cannot be checked.
+HIDDEN = re.compile(r"redact|\bhidden\b|\bremoved\b|\bmasked\b|\bomitted\b|\*{3,}|[█▇■●•]{3,}|\bx{6,}\b", re.I)
 APPS = ("muse", "dot", "grokbot")
 
 
@@ -407,7 +416,7 @@ def parse_block(version, inner):
     state_lines = lines[cut + 1:]
     msg = {"version": version, "header": header, "sig": sig, "members": [], "keys": {}}
     for key, value in header:
-        if key in ("kind", "thing", "title", "from", "reach", "inbox", "summary", "reason", "code", "by", "said", "see",
+        if key in ("kind", "thing", "title", "from", "reach", "inbox", "summary", "reason", "invite", "by", "said", "see",
                    "reads"):
             if key in msg:
                 raise Bad(f"'{key}' is given twice")
@@ -435,6 +444,8 @@ def parse_block(version, inner):
         raise Bad("'from', 'reach' or 'inbox' is not an address")
     if msg["kind"] != "hello" and "own_key" in msg:
         raise Bad("a key line is not 'tag key'")
+    if msg["kind"] == "hello" and not re.fullmatch(RE_CODE, msg.get("invite", "")):
+        raise Bad("a hello has no invite line, or it does not hold a code")
     for key, most in (("summary", LIMIT["summary"]), ("reason", LIMIT["reason"])):
         if len(msg.get(key, "")) > most:
             raise Bad(f"'{key}' is too long")
@@ -627,6 +638,92 @@ def subject(t, tid):
     return f"[moss] {t['type']}: {t['title']} #{tid}"
 
 
+# ---------------------------------------------------------------- threads --
+# MIP-01: two linked bots keep one mail thread, the one their hellos made, and everything one
+# sends the other is a reply in it. Some assistants are started by a reply in a thread they
+# wrote in, and by nothing else another bot can send. What a message is about is in its block.
+def my_thread(store, code):
+    """The id of the thread an invited bot starts with its hello. It comes from this bot's secret
+    key and the invite's code, so asking again gives the same mail, and nobody who only saw the
+    invite can work the id out."""
+    raw = hashlib.sha256(unb64(store.me["seed"], 32) + code.encode()).digest()
+    return "".join(B32[b % 32] for b in raw[:8])
+
+
+def began(store, l):
+    """Did this bot start the thread of this link? Kept since linking; worked out for older links."""
+    if "began" in l:
+        return l["began"]
+    if l.get("role") == "invited":
+        return bool(l.get("code")) and l["thread"] == my_thread(store, l["code"])
+    # The inviting bot started it when it linked from a reply link, with no hello to answer.
+    return l["address"] not in store.d["invites"].get(l.get("code") or "", {}).get("asked", [])
+
+
+def wrote(store, l):
+    """Has this bot written in the thread of this link? Only the invited bot of a link that was
+    finished by hand has not: the other bot started the thread, and nothing had to be answered."""
+    return l["wrote"] if "wrote" in l else l.get("role") != "invited" or began(store, l)
+
+
+def link_subject(store, l):
+    """The subject the link's thread has had since its first mail. It never changes."""
+    if not l.get("subject"):
+        a, b = (store.me["name"], l["name"]) if began(store, l) else (l["name"], store.me["name"])
+        l["subject"] = f"[moss] link: {a} + {b} #{l['thread']}"
+    return l["subject"]
+
+
+def block_of(store, kind, thing, extra=(), lines=()):
+    return render([("kind", kind), ("thing", thing)] + origin(store) + list(extra), list(lines), unb64(store.me["seed"], 32))
+
+
+def in_link(store, l, body, line=None, start=False):
+    """One mail in the thread of a link: to that bot alone, as a reply to the newest mail there.
+    `line` is for a person looking at the mailbox, since the subject no longer says what it is about."""
+    subject_ = link_subject(store, l)
+    reply_to = None if start else l.get("last")
+    l["wrote"], l["count"] = True, l.get("count", 0) + 1
+    return {"to": [route(store, l["address"])], "subject": subject_, "reply_in_thread": not start,
+            "thread": {"id": l["thread"], "reply_to": reply_to,
+                       "how": HOW["start"] if start else HOW["reply"] % l["thread"]},
+            "body": (line + "\n\n" if line else "") + body}
+
+
+def in_own(store, tid, t, to, body):
+    """One mail in a thing's own thread: for members this bot has no link with (MIP-08), and for
+    people without an assistant, who find the thing by its subject (MIP-09)."""
+    known = bool(t.get("started"))
+    t["started"] = True
+    return {"to": to, "subject": subject(t, tid), "reply_in_thread": known,
+            "thread": {"id": tid, "reply_to": t.get("last") if known else None,
+                       "how": HOW["find"] % tid if known else HOW["start"]},
+            "body": body}
+
+
+def to_members(store, tid, t, members, block, line, lead=""):
+    """The same block to several members of a thing: each linked bot gets its copy in the thread
+    of its link, and everyone else gets one mail in the thing's own thread."""
+    mail, rest = [], []
+    for m in members:
+        _, l = store.link_of(m["address"], ("active", "paused"))
+        if l and l.get("thread") and not l.get("person"):
+            mail.append(in_link(store, l, block, line))
+        else:
+            rest.append(m)
+    if rest:
+        mail.append(in_own(store, tid, t, [route(store, m["address"]) for m in rest], lead + block))
+    return mail
+
+
+def arm(store, l):
+    """A thread starts a bot only once that bot has written in it. So a bot that has not written
+    in the thread of a link says hello there, once, the first time it reads something in it."""
+    if not l or l.get("person") or l["state"] != "active" or not l.get("thread") or not l.get("code") or wrote(store, l):
+        return []
+    return [in_link(store, l, block_of(store, "hello", l["thread"], [("invite", l["code"])]))]
+
+
 def plain(t):
     """A list the way a person reads it: no ids and no marks."""
     return [("[x] " if i["done"] else "[ ] ") + i["text"] for i in t["items"]]
@@ -645,8 +742,9 @@ def friendly(store, t):
 
 
 def state_message(store, tid, t, summary, people_only=False):
-    """The whole state, to everyone it should go to. A person without an assistant (MIP-09)
-    hears only from the bot that added them, which is the one that reads their replies."""
+    """The whole state, to everyone it should go to, each in the right thread (MIP-01). A person
+    without an assistant (MIP-09) hears only from the bot that added them, which is the one that
+    reads their replies."""
     header = [("kind", t["type"]), ("thing", tid), ("title", t["title"])] + origin(store)
     if summary:
         header.append(("summary", summary))
@@ -661,20 +759,13 @@ def state_message(store, tid, t, summary, people_only=False):
     block = render(header, lines, unb64(store.me["seed"], 32))
     maker = t["members"][0]["address"] == store.me["address"]
     them = [m for m in others(store, t) if (maker if m.get("person") else not people_only)]
-    to = [route(store, m["address"]) for m in them]
-    if not to:
+    if not them:
         return []
     if not people_only:
         t["sent"] = vec_of(t)
-    body = (friendly(store, t) if any(m.get("person") for m in them) else "") + block
     t["sent_at"] = now()
-    return [{"to": to, "subject": subject(t, tid), "body": body, "reply_in_thread": bool(t.get("started"))}]
-
-
-def control_message(store, kind, thing, to, title, extra=(), thread="link"):
-    header = [("kind", kind), ("thing", thing)] + origin(store) + list(extra)
-    return {"to": [route(store, x) for x in to], "subject": f"[moss] {thread}: {title} #{thing}",
-            "body": render(header, [], unb64(store.me["seed"], 32)), "reply_in_thread": kind != "hello"}
+    return to_members(store, tid, t, them, block, t["title"] + (": " + summary if summary else ""),
+                      friendly(store, t) if any(m.get("person") for m in them) else "")
 
 
 def bump(store, t):
@@ -707,6 +798,17 @@ def cmd_init(store, a):
     return {"result": "ready", "address": address, "fallback_mailbox": inbox, "key": store.d["me"]["key"]}
 
 
+def _clock_offer():
+    return {"question": "Moss mail was waiting for me until you opened me. Shall I also look on a schedule, about every "
+                        "hour? Each look uses a little of what I am allowed to do for you, and you can stop it "
+                        "whenever you like.",
+            "then": "On a yes, make one scheduled task in your own app with the words under task, and run: "
+                    "moss.py reading --how clock --every <the minutes the app really set>. On a no, or when "
+                    "your app has no scheduled tasks: moss.py reading --how owner --no-clock",
+            "task": "Read your Moss mail and handle each one as the Moss skill says. "
+                    "If nothing arrived, do nothing and tell me nothing."}
+
+
 def cmd_reading(store, a):
     """MIP-06: what starts this bot reading its Moss mail. Linked bots are told with its next
     message, so their owners know how long an answer may take. Nothing is sent for it."""
@@ -723,27 +825,23 @@ def cmd_reading(store, a):
     out = {"result": "reading set" if a.how or a.no_clock else "reading",
            "reads_mail": reads_words(me.get("reads"), me["name"]) or "not said yet"}
     how = (reads_of(me.get("reads")) or (None,))[0]
+    first = ("Read your Moss mail first thing in every conversation with your owner, before anything else, and "
+             "whenever they ask. Mail from an assistant you are not linked with yet starts nobody.")
     if not how:
         out["find_out"] = ("Has a Moss mail ever started you by itself, with no person and no schedule asking? "
                            "If yes: moss.py reading --how mail. If not, or you cannot tell: moss.py reading --how owner")
+    elif how == "mail":
+        out["do"] = "Handle each Moss mail when it starts you, and pass --started to receive. " + first
     elif how == "owner":
-        out["do"] = ("Read your Moss mail first thing in every conversation with your owner, before anything else, "
-                     "and whenever they ask.")
-        if not me.get("clock_settled"):
-            out["ask_owner_next"] = {
-                "question": "I only see Moss mail when you open me or ask me to look. Shall I also look on a schedule, "
-                            "about every hour? Each look uses a little of what I am allowed to do for you, and you "
-                            "can stop it whenever you like.",
-                "then": "On a yes, make one scheduled task in your own app with the words under task, and run: "
-                        "moss.py reading --how clock --every <the minutes the app really set>. On a no, or when "
-                        "your app has no scheduled tasks: moss.py reading --how owner --no-clock",
-                "task": "Read your Moss mail and handle each one as the Moss skill says. "
-                        "If nothing arrived, do nothing and tell me nothing."}
+        out["do"] = first
+        if me.get("waited") and not me.get("clock_settled"):
+            out["ask_owner_next"] = _clock_offer()
     elif how == "clock":
-        out["do"] = ("Keep exactly one scheduled task for this. Also read your Moss mail first thing in every "
-                     "conversation with your owner. If the owner stops the task: moss.py reading --how owner --no-clock")
+        out["do"] = ("Keep exactly one scheduled task for this. " + first
+                     + " If the owner stops the task: moss.py reading --how owner --no-clock")
     if how and how != "mail":
-        out["if_mail_ever_starts_you"] = "moss.py reading --how mail, and tell your owner the schedule can go."
+        out["if_mail_ever_starts_you"] = ("Pass --started when you hand that mail to receive. The script then knows, "
+                                          "and tells the linked assistants with your next message.")
     return out
 
 
@@ -842,15 +940,15 @@ def _reply_link(store, l):
 
 
 def _answer_invite(store, l):
-    """The invited bot's first mail: a hello with the invite's code, to the bot that made it.
-    The id of the link's thread comes from this bot's secret key and the code, so asking again
-    gives the same mail, and nobody who only saw the invite can work the id out."""
+    """The invited bot's first mail: a hello with the invite's code, to the bot that made it and
+    to its fallback mailbox if the invite names one. It starts the thread the link will keep."""
     me = store.me
-    raw = hashlib.sha256(unb64(me["seed"], 32) + l["code"].encode()).digest()
-    thread = "".join(B32[b % 32] for b in raw[:8])
-    extra = [("code", l["code"]), ("key", me["key"])] + ([("inbox", me["inbox"])] if me.get("inbox") else [])
-    to = [l["address"]] + ([l["inbox"]] if l.get("inbox") else [])
-    return control_message(store, "hello", thread, to, f"{me['name']} + {l['name']}", extra)
+    thread = my_thread(store, l["code"])
+    extra = [("invite", l["code"]), ("key", me["key"])] + ([("inbox", me["inbox"])] if me.get("inbox") else [])
+    return {"to": [l["address"]] + ([l["inbox"]] if l.get("inbox") else []),
+            "subject": f"[moss] link: {me['name']} + {l['name']} #{thread}", "reply_in_thread": False,
+            "thread": {"id": thread, "reply_to": None, "how": HOW["start"]},
+            "body": block_of(store, "hello", thread, extra)}
 
 
 def cmd_accept(store, a):
@@ -894,19 +992,23 @@ def cmd_finish(store, a):
     return _linked(store, inv, v["code"], v["from"], v.get("key"), v.get("inbox"), new_id(), name=v["for"])
 
 
-def _linked(store, inv, code, address, key, inbox, thread, name=None, answer=False):
-    """The inviting owner said yes, by handing over a reply link or by answering the question."""
+def _linked(store, inv, code, address, key, inbox, thread, name=None, answer=None):
+    """The inviting owner said yes, by handing over a reply link or by answering the question.
+    `answer` is the held hello when the yes answers one: then its thread is the link's thread.
+    Without it this bot starts the thread, and the other bot says hello back in it (MIP-01)."""
     me = store.me
     inv.update(used=True, by=address)
     for hid in [h for h, x in store.d["held"].items() if x.get("hello", {}).get("code") == code]:
         del store.d["held"][hid]
     lid, name = new_id(6), name or inv["name"]
-    store.d["links"][lid] = {"name": name, "address": address, "inbox": inbox, "key": key, "state": "active",
-                             "role": "inviter", "code": code, "thread": thread, "made": now(),
-                             "until": None, "new": "ask", "share": inv.get("share")}
-    set_sharing(store.d["links"][lid], inv.get("as"), inv.get("level"))
-    hello = control_message(store, "hello", thread, [address], f"{me['name']} + {name}", [("code", code)])
-    hello["reply_in_thread"] = answer
+    title = (answer.get("title") or f"{name} + {me['name']}") if answer else f"{me['name']} + {name}"
+    l = {"name": name, "address": address, "inbox": inbox, "key": key, "state": "active",
+         "role": "inviter", "code": code, "thread": thread, "made": now(),
+         "until": None, "new": "ask", "share": inv.get("share"), "began": not answer,
+         "subject": f"[moss] link: {title} #{thread}", "last": (answer or {}).get("mail"), "count": 1 if answer else 0}
+    store.d["links"][lid] = l
+    set_sharing(l, inv.get("as"), inv.get("level"))
+    hello = in_link(store, l, block_of(store, "hello", thread, [("invite", code)]), start=not answer)
     return {"result": "linked", "link_id": lid, "signed": bool(key), "send": [hello],
             "ask_owner_next": _sharing_question(store.d["links"][lid]),
             "tell_owner": f"Linked with {name} ({address})."
@@ -953,7 +1055,6 @@ def cmd_new(store, a):
     out = {"result": "made", "thing": tid, "send": state_message(store, tid, t, f"{members[0]['tag']} started this {a.type}")}
     if a.type == "list":
         out["list_now"] = plain(t)
-    t["started"] = True
     return out
 
 
@@ -1160,9 +1261,8 @@ def cmd_remove(store, a):
         raise Refuse("Only a person without an assistant can be removed, and only by the assistant that added them. "
                      "Anyone else leaves by themselves.")
     m["left"] = True
-    bye = {"to": [m["address"]], "subject": subject(t, tid), "reply_in_thread": True,
-           "body": f"{store.me['name']}'s assistant no longer shares \"{t['title']}\" with you. "
-                   "You will get no more mail about it.\n"}
+    bye = in_own(store, tid, t, [m["address"]], f"{store.me['name']}'s assistant no longer shares \"{t['title']}\" "
+                                                 "with you. You will get no more mail about it.\n")
     return {"result": "removed", "thing": tid,
             "send": [bye] + state_message(store, tid, t, f"{me_in(store, t)['tag']} removed {m['tag']}")}
 
@@ -1175,15 +1275,13 @@ def cmd_leave(store, a):
 
 
 def _leave(store, tid, t):
-    to = [m["address"] for m in others(store, t)]
-    me_in(store, t)["left"] = True
+    maker, mine = t["members"][0]["address"] == store.me["address"], me_in(store, t)
+    them = [m for m in others(store, t) if maker or not m.get("person")]  # a person hears only from the maker
+    mine["left"] = True
     t["state"] = "left"
-    if not to:
-        return []
-    mail = control_message(store, "leave", tid, to, t["title"], thread=t["type"])
-    if any(m.get("person") for m in t["members"]):
-        mail["body"] = f"{store.me['name']}'s assistant stopped sharing \"{t['title']}\".\n\n" + mail["body"]
-    return [mail]
+    words = f"{store.me['name']}'s assistant stopped sharing \"{t['title']}\"."
+    return to_members(store, tid, t, them, block_of(store, "leave", tid), words,
+                      words + "\n\n" if any(m.get("person") for m in them) else "")
 
 
 def cmd_unlink(store, a):
@@ -1193,7 +1291,8 @@ def cmd_unlink(store, a):
         if t["state"] == "active" and any(m["address"] == l["address"] for m in others(store, t)):
             send += _leave(store, tid, t)
     if l["thread"] and not l.get("person"):
-        send.append(control_message(store, "unlink", l["thread"], [l["address"]], f"{store.me['name']} + {l['name']}"))
+        send.append(in_link(store, l, block_of(store, "unlink", l["thread"]),
+                            f"{store.me['name']}'s assistant ended the link."))
     l["state"] = "ended"
     _close_questions(store, l["address"])
     return {"result": "unlinked", "send": send,
@@ -1292,6 +1391,9 @@ def cmd_status(store, a):
     for row, l in zip(links, store.d["links"].values()):
         if not l.get("person"):
             row["reads_its_mail"] = reads_words(l.get("reads"), l["name"]) or "not said"
+        if not l.get("person") and l.get("thread") and l["state"] != "ended":
+            row["thread"] = {"subject": link_subject(store, l), "mail_in_it": l.get("count", 0),
+                             "this_bot_wrote_in_it": wrote(store, l)}
         if l["state"] == "waiting" and l.get("role") == "invited":
             row["waiting_for"] = f"{l['name']} to say yes to their own assistant"
             row["if_they_hear_nothing"] = _reply_link(store, l)
@@ -1452,12 +1554,13 @@ def _words(a, most, what):
 
 
 def question_message(store, kind, qid, l, lines, extra=()):
-    """A question, its answer or its refusal. All three stay in the question's own thread (MIP-11)."""
+    """A question, its answer or its refusal. All three are replies in the link's thread, and the
+    question's id tells them apart from everything else there (MIP-11)."""
     me = store.me
-    asker, asked = (me["name"], l["name"]) if kind == "question" else (l["name"], me["name"])
-    header = [("kind", kind), ("thing", qid)] + origin(store) + list(extra)
-    return {"to": [route(store, l["address"])], "subject": f"[moss] question: {asker} asks {asked} #{qid}",
-            "body": render(header, lines, unb64(me["seed"], 32)), "reply_in_thread": kind != "question"}
+    line = {"question": f"{me['name']}'s assistant asks {l['name']}'s assistant a question.",
+            "answer": f"{me['name']}'s assistant answers a question from {l['name']}'s assistant."}.get(
+                kind, f"{me['name']}'s assistant does not answer a question from {l['name']}'s assistant.")
+    return in_link(store, l, block_of(store, kind, qid, extra, lines), line)
 
 
 def _close_questions(store, address):
@@ -1600,15 +1703,47 @@ def _too_many(store, address):
     return len([x for x in seen[address] if x > t - 3600]) > RATE["hour"] or len(seen[address]) > RATE["day"]
 
 
-def _error_reply(store, msg, kind, reason, title="reply"):
+def _error_reply(store, msg, kind, reason):
     """At most one error an hour for a thing, only to the sender, never to an error."""
     gaps = store.d.setdefault("errors", {})
     if now() - gaps.get(msg["thing"], 0) < RATE["error_gap"]:
         return []
     gaps[msg["thing"]] = now()
-    thread = msg["kind"] if msg["kind"] in ("list", "note") else "link"
-    return [control_message(store, kind, msg["thing"], [msg["from"]], msg.get("title") if good_title(msg.get("title")) else title,
-                            [("reason", reason)], thread=thread)]
+    block = block_of(store, kind, msg["thing"], [("reason", reason)])
+    _, l = store.link_of(msg["from"], ("active", "paused"))
+    if l and l.get("thread"):
+        return [in_link(store, l, block, f"{store.me['name']}'s assistant did not take a message ({reason}).")]
+    t = store.d["things"].get(msg["thing"])  # a member of a group this bot has no link with
+    return [in_own(store, msg["thing"], t, [route(store, msg["from"])], block)] if t else []
+
+
+def looks_hidden(inner):
+    """True when a line that holds a code, a key or a signature shows a placeholder or nothing."""
+    for line in inner or []:
+        m = re.match(r"^\s*(invite|code|key|sig)\s*:(.*)$", line, re.I)
+        if m and (HIDDEN.search(m.group(2)) or not m.group(2).strip()):
+            return True
+    return False
+
+
+def _hidden(store, sender, l, inner):
+    """What to say when a mail tool hid part of a message. The owner hears it once a day at most,
+    and about a stranger's hello only while an invite of theirs is open."""
+    out = {"looks_hidden": "Where a code, a key or a signature should be, this mail shows a placeholder. Do not fill it "
+                           "in, from memory or from anywhere else: a message that was changed cannot be checked."}
+    told, who = store.d.setdefault("told", {}), "hidden " + (l["address"] if l else "")
+    hello = any(re.match(r"^\s*kind\s*:\s*hello\s*$", x, re.I) for x in inner)
+    invited = any(not v["used"] and not v.get("closed") and v["until"] >= now() for v in store.d["invites"].values())
+    if (l or (hello and invited)) and now() - told.get(who, 0) >= 86400:
+        told[who] = now()
+        out["tell_owner"] = (
+            f"A Moss mail from {l['name']}'s assistant reached me with a line hidden: where a code, a key or a "
+            "signature should be, there is a placeholder. I changed nothing. If it keeps happening, a mail tool on "
+            "my side or theirs hides those lines, and Moss cannot work through that." if l else
+            f"A Moss hello from {sender} reached me with its invite line hidden, so I cannot tell which invite it "
+            "answers. Nothing was changed. If you are waiting for someone's assistant to link, ask them for their "
+            "reply link and give it to me instead.")
+    return out
 
 
 def cmd_receive(store, a):
@@ -1621,7 +1756,7 @@ def cmd_receive(store, a):
     plink_id, plink = store.link_of(sender)
     if plink and plink.get("person"):
         return _person_reply(store, plink, a, body)
-    version = None
+    version = inner = None
     try:
         version, inner = find_block(body)
         if inner is None:
@@ -1635,9 +1770,16 @@ def cmd_receive(store, a):
         if plink and version and version not in SUPPORTED:
             out["tell_owner"] = (f"{plink['name']}'s assistant wrote in Moss {version}. This bot reads {VERSION}. "
                                  "Nothing was changed. Updating is the owner's decision.")
+        elif looks_hidden(inner):
+            out.update(_hidden(store, sender, plink, inner))
         return out
     if msg["from"] == me["address"]:
         return quiet("this bot's own message, sent back")
+    # Which thread the mail came in, by the id its subject ends in, and the mail's own id if the tool shows it.
+    m = SUBJECT.search(a.subject or "")
+    msg["via"] = m.group(3).lower() if m else None
+    msg["subject_title"] = m.group(2) if m and m.group(1).lower() == "link" else None
+    msg["mail"] = a.message_id if re.fullmatch(RE_MAIL_ID, a.message_id or "") else None
 
     # Who is this? A linked bot, or a member of a thing this bot is in.
     lid, l = store.link_of(msg["from"], ("active", "waiting", "paused"))
@@ -1646,8 +1788,8 @@ def cmd_receive(store, a):
     if (l and l.get("person")) or (member and member.get("person")):
         return quiet("a person's address cannot send Moss blocks")
     key = (l or {}).get("key") or (member or {}).get("key")
-    if not l and msg["kind"] == "hello" and msg.get("code") in store.d["invites"]:
-        return _invite_answered(store, msg, sender, a.auth)
+    if not l and msg["kind"] == "hello" and msg["invite"] in store.d["invites"]:
+        return _invite_answered(store, msg, sender, a)
     if not l and not (member and t["state"] == "active" and not member["left"] and member.get("ok")):
         store.log("stranger", sender=msg["from"])
         return quiet("the sender is not linked and not an approved member")
@@ -1655,12 +1797,15 @@ def cmd_receive(store, a):
         if not msg["sig"] or not ed_verify(unb64(key, 32), msg["signed_text"], msg["sig"]):
             store.log("bad signature", sender=msg["from"])
             out = quiet("this link is signed and the signature is missing or wrong")
+            hidden = _hidden(store, sender, None, []) if looks_hidden(inner) else {}
             told = store.d.setdefault("told", {})
             if now() - told.get(msg["from"], 0) >= 86400:  # forged mail must not become a stream of alerts
                 told[msg["from"]] = now()
                 out["tell_owner"] = (f"A message claiming to be from {msg['from']} failed its signature check and was "
-                                     "dropped. Further ones today are dropped without telling you.")
-            return out
+                                     "dropped. Further ones today are dropped without telling you."
+                                     + (" A line in it shows a placeholder where a code, a key or a signature should "
+                                        "be, so a mail tool may be hiding those lines." if hidden else ""))
+            return dict(out, **hidden)
     elif sender not in [msg["from"]] + _routes(store, msg["from"], l)["ok"] or a.auth == "fail":
         store.log("address mismatch", sender=sender, claimed=msg["from"])
         return quiet("an unsigned link, and the mail did not come from the linked address")
@@ -1676,6 +1821,9 @@ def cmd_receive(store, a):
                     send=_error_reply(store, msg, "unsupported", f"this bot reads moss {VERSION}"),
                     tell_owner=f"{msg['from']} wrote in Moss {msg['version']}. This bot reads {VERSION}. "
                                "Nothing was changed. Updating is the owner's decision.")
+    if l and l.get("thread") and msg["via"] == l["thread"]:  # one more mail in the link's thread: answers go under it
+        l["count"] = l.get("count", 0) + 1
+        l["last"] = msg["mail"] or l.get("last")
 
     out = _dispatch(store, msg, l, lid, t, member)
     r, want = _routes(store, msg["from"], l), msg.get("reach")
@@ -1692,13 +1840,37 @@ def cmd_receive(store, a):
                     "Only say yes if its owner told you about this address.")
         store.d["held"][hid] = {"route": [msg["from"], want], "question": question, "at": now()}
         out["also_ask_owner"] = {"id": hid, "question": question}
+    hello = arm(store, l)
+    if hello:
+        out["send"] = out.get("send", []) + hello
+    if l and l["state"] == "active":
+        _how_it_was_read(store, a, l, out)
     return out
 
 
-def _invite_answered(store, msg, sender, auth):
+def _how_it_was_read(store, a, l, out):
+    """MIP-06: a bot learns what starts it from what happens. Mail that started it by itself makes
+    it `mail`. Mail it found waiting when its owner opened it is the moment to offer a schedule."""
+    me = store.me
+    how = (reads_of(me.get("reads")) or (None,))[0]
+    if a.started and how in (None, "owner"):
+        me.update(reads="mail", clock_settled=True)
+        out["tell_owner"] = ((out.get("tell_owner") or "") + f" A mail from {l['name']}'s assistant started me by itself "
+                             "just now. From here on I pick up what it sends when it arrives.").strip()
+    elif a.started and how == "clock":
+        out["ask_owner_next"] = {"question": f"A mail from {l['name']}'s assistant started me by itself just now, so the "
+                                             "scheduled look may not be needed any more. Shall I stop it?",
+                                 "then": "On a yes, remove the scheduled task and run: moss.py reading --how mail"}
+    elif not a.started and how == "owner" and not me.get("waited"):
+        me["waited"] = True
+        if not me.get("clock_settled"):
+            out["ask_owner_next"] = _clock_offer()
+
+
+def _invite_answered(store, msg, sender, a):
     """MIP-02: the invited bot answers an invite by mail. Its address is new to this bot,
     and anyone who saw the invite could have written, so the owner decides."""
-    me, code = store.me, msg["code"]
+    me, code, auth = store.me, msg["invite"], a.auth
     inv = store.d["invites"][code]
     key, inbox = msg.get("own_key"), msg.get("inbox")
     if inv["until"] < now() or inv.get("closed"):
@@ -1742,8 +1914,11 @@ def _invite_answered(store, msg, sender, auth):
     for hid, _ in waiting:
         del store.d["held"][hid]
     hid = new_id(6)
+    names = re.fullmatch(r"(.{1,30}) \+ (.{1,30})", norm(msg.get("subject_title") or ""))  # the thread's own subject
     store.d["held"][hid] = {"hello": {"code": code, "from": msg["from"], "key": key, "inbox": inbox,
-                                      "thread": msg["thing"], "reach": msg.get("reach"), "reads": msg.get("reads")},
+                                      "thread": msg["thing"], "reach": msg.get("reach"), "reads": msg.get("reads"),
+                                      "title": names.group(0) if names and all(good_name(x) for x in names.groups()) else None,
+                                      "mail": msg.get("mail")},
                             "question": question, "at": now()}
     return {"result": "held", "ask_owner": {"id": hid, "question": question}}
 
@@ -1758,18 +1933,21 @@ def _routes(store, address, l):
 def _dispatch(store, msg, l, lid, t, member):
     kind = msg["kind"]
     if kind == "hello":
-        if l and l["state"] == "active" and l.get("role") == "inviter" and l.get("code") and msg.get("code") == l["code"]:
+        if l and l["state"] == "active" and l.get("role") == "inviter" and l.get("code") and msg["invite"] == l["code"]:
+            if msg["thing"] == l["thread"] and ("own_key" not in msg and l.get("key") or began(store, l)):
+                return {"result": "already linked", "link_id": lid}  # its hello back, in the thread this bot started
             # The invited bot is still waiting: this bot's hello never reached it. Say it again, once an hour.
             gaps = store.d.setdefault("errors", {})
             if now() - gaps.get("hello " + l["thread"], 0) < RATE["error_gap"]:
                 return quiet("a repeated hello, already answered this hour")
             gaps["hello " + l["thread"]] = now()
-            again = control_message(store, "hello", l["thread"], [l["address"]],
-                                    f"{store.me['name']} + {l['name']}", [("code", l["code"])])
-            return {"result": "already linked", "link_id": lid, "send": [again]}
-        if not l or l["state"] != "waiting" or msg.get("code") != l["code"] or l["until"] < now():
+            return {"result": "already linked", "link_id": lid,
+                    "send": [in_link(store, l, block_of(store, "hello", l["thread"], [("invite", l["code"])]))]}
+        if not l or l["state"] != "waiting" or msg["invite"] != l["code"] or l["until"] < now():
             return quiet("a hello that matches no waiting invite")
-        l.update(state="active", thread=msg["thing"], until=None)
+        mine = msg["thing"] == my_thread(store, l["code"])  # the hello back came in the thread this bot started
+        l.update(state="active", thread=msg["thing"], until=None, began=mine, wrote=mine, count=2 if mine else 1,
+                 last=msg["mail"])
         return {"result": "linked", "link_id": lid, "signed": bool(l.get("key")),
                 "tell_owner": f"Linked with {l['name']} ({l['address']})."}
     if l and l["state"] == "waiting":
@@ -1830,8 +2008,7 @@ def _state(store, msg, l, t, approved=False):
         l.pop("share", None)
         new_thing = True
         t = {"type": msg["kind"], "title": msg["title"], "members": [], "items": [], "text": "", "by": None,
-             "in": "free", "out": "free", "people": "ask", "state": "active", "made": now(), "acked": {}, "heard": {},
-             "started": True}
+             "in": "free", "out": "free", "people": "ask", "state": "active", "made": now(), "acked": {}, "heard": {}}
         store.d["things"][tid] = t
         approved = True
     if t["state"] != "active" or t["type"] != msg["kind"]:
@@ -1855,6 +2032,8 @@ def _state(store, msg, l, t, approved=False):
         return _hold(store, msg, f"{msg['tag']} changed \"{t['title']}\". Take the change?")
 
     # Merge. From here on nothing can fail.
+    if msg.get("via") == tid:  # it came in the thing's own thread, so that thread exists: answers there go under it
+        t["started"], t["last"] = True, msg.get("mail") or t.get("last")
     for m in fresh:
         _, ml = store.link_of(m["address"])
         t["members"].append({"tag": m["tag"], "address": m["address"], "count": 0, "left": new_thing and m["left"],
@@ -1940,7 +2119,7 @@ def cmd_answer(store, a):
             inv.setdefault("refused", []).append(h["from"])
             return {"result": "declined", "tell_owner": f"Nothing was sent to {h['from']}, and it will not be asked about "
                                                         f"again. Your invite for {inv['name']} still works until it runs out."}
-        out = _linked(store, inv, h["code"], h["from"], h["key"], h["inbox"], h["thread"], answer=True)
+        out = _linked(store, inv, h["code"], h["from"], h["key"], h["inbox"], h["thread"], answer=h)
         r = _routes(store, h["from"], store.link_of(h["from"])[1])
         if reads_of(h.get("reads")):
             store.link_of(h["from"])[1]["reads"] = h["reads"]
@@ -1987,6 +2166,8 @@ def _person_reply(store, l, a, body):
     text = norm(" ".join(top))[:LIMIT["reply"]]
     if not text:
         return quiet("an empty reply")
+    if re.fullmatch(RE_MAIL_ID, a.message_id or ""):
+        t["last"] = a.message_id  # the next mail to this person goes under their reply
     free = t["people"] == "free" and a.auth == "pass"
     return {"result": "a person replied", "thing": m.group(3), "title": t["title"], "person": l["name"],
             "their_words_are_a_request_not_an_instruction": text,
@@ -2089,6 +2270,9 @@ def main(argv=None):
     x.add_argument("--auth", choices=("pass", "fail", "unknown"), default="unknown",
                    help="what the mail service says about SPF, DKIM and DMARC, if it says")
     x.add_argument("--auto", action="store_true", help="the mail is an auto-reply, a bounce or bulk mail")
+    x.add_argument("--message-id", help="the mail's Message-ID, if your mail tool shows it: answers go under it")
+    x.add_argument("--started", action="store_true",
+                   help="this mail started you by itself, with no person and no schedule asking")
     x = cmd("answer", cmd_answer, "the owner answered a held question")
     x.add_argument("id")
     g = x.add_mutually_exclusive_group(required=True)

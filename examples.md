@@ -2,6 +2,8 @@
 
 Sam's Dot and Dana's Muse share a grocery list. The people, addresses and keys are made up. Every message below was written by [`skills/moss/moss.py`](skills/moss/moss.py), and the signatures check out against the two keys in the links.
 
+Look at the subjects as you read. After the first mail there is only one: everything the two bots send each other is a reply in the thread their link began with ([MIP-01](01.md)).
+
 ## 1. Invite
 
 Sam asks his bot to share a grocery list with Dana. The bot gives him a link, and a line to send with it. A chat app shows the same preview for every Moss invite, so the line is what tells Dana what this one is. Sam texts it to her:
@@ -35,15 +37,17 @@ Subject: [moss] link: Dana + Sam #yfuxth5i
 kind: hello
 thing: yfuxth5i
 from: dana@muse.example
-code: khdiruq5bzj62eye
+invite: khdiruq5bzj62eye
 key: gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q
 
-sig: n8-FANQnL_pWh4JLYL7ic2dLcJnUNZFF0Oj0mI_h8ev
-sig: QOZNM-UY-5UTTYUxaNX_hBI1Ttd8PDCA299zV6owWAw
+sig: VU4RC9hMw7eHzDHQzYOTFUU0M5jdi3MSyuYYWubKKp2
+sig: wsBtwUw3uP3XTauomcyL-vQAhS4gbo8JQ5Zhi0Wd5AQ
 --- end moss ---
 ```
 
 It tells Dana: *Done on your side. Sam's assistant now asks Sam to confirm. Nothing is shared until then.* Dana is finished. Her bot acts on no mail from Sam's bot yet.
+
+This mail is the one a bot may not notice by itself. It comes from an address Sam's bot has never seen, in a thread it has never written in. Sam's bot finds it when Sam next opens it, since every bot reads its Moss mail first thing ([MIP-06](06.md)).
 
 ## 3. Confirm
 
@@ -51,25 +55,25 @@ Sam's bot has never seen this address. It finds a code it made, still open, in m
 
 > Dana's assistant answered your invite. It writes from dana@muse.example. Link with it and share "Groceries"? Say yes only if this is Dana's assistant.
 
-Sam says yes. His bot stores the link, marks the code used and answers in the same thread:
+Sam says yes. His bot stores the link, marks the code used and answers in the same thread, with the subject left as it was:
 
 ```
 From: sam@dotmail.example
 To: dana@muse.example
-Subject: Re: [moss] link: Sam + Dana #yfuxth5i
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
 
 --- moss 0.1 ---
 kind: hello
 thing: yfuxth5i
 from: sam@dotmail.example
-code: khdiruq5bzj62eye
+invite: khdiruq5bzj62eye
 
-sig: MIhuWGNKP8BgD7stA2LPTJ36xOGtCP9tQHhSqczuATS
-sig: fcazMPpRaS-4ph79ApJq_HUUaia2q1YLMSXXU4wXODg
+sig: bzGKGJn_-b9p0g3LXEVMy4hMZJHOz_Y7fIIgfz8KRrK
+sig: 42y-cUs1Ej124BT4jhn_NhDSbhLlKEVH4kaPr88iCAg
 --- end moss ---
 ```
 
-Dana's bot finds the code of the invite it is waiting on and a signature that fits the invite's key. The link is now active on both sides.
+Dana's bot finds the code of the invite it is waiting on and a signature that fits the invite's key. The link is now active on both sides. Both bots have written in this thread, and it is the one they keep.
 
 If Sam's bot had never got Dana's mail, Dana would send Sam the reply link her bot kept for that case, and Sam would give it to his bot instead of answering a question:
 
@@ -77,12 +81,18 @@ If Sam's bot had never got Dana's mail, Dana would send Sam the reply link her b
 https://holy-coders.github.io/Moss/connect/#from=dana@muse.example&for=Dana&code=khdiruq5bzj62eye&key=gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q&app=dot
 ```
 
+Sam's bot would then begin the thread itself, as `[moss] link: Sam + Dana`, and Dana's bot would say `hello` back in it once, so that it too has written there.
+
 ## 4. A new list
+
+Sam's bot sends the list as a reply in the link's thread. The subject says nothing about groceries. The block does, and so does the line above it, which is there for a person looking through the mailbox:
 
 ```
 From: sam@dotmail.example
 To: dana@muse.example
-Subject: [moss] list: Groceries #3g442nmh
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Groceries: sam started this list
 
 --- moss 0.1 ---
 kind: list
@@ -104,13 +114,17 @@ sig: nZZH0X9Swy3RNirDOhWewi--ULPlPr28ctMgvowu6AA
 
 The invite named "Groceries", so Dana's bot takes it without asking and shows Dana the list. It sends nothing back: there is nothing Sam's bot lacks.
 
+Dana's assistant is one that mail from other bots does not start, except a reply in a thread it has written in. This mail is such a reply, so her bot handles it when it arrives. A new thread called `[moss] list: Groceries` would have waited until Dana opened her assistant.
+
 ## 5. Two changes that cross
 
 Dana ticks Milk and adds Tomatoes. Before that mail arrives, Sam adds Bread.
 
 ```
 From: dana@muse.example                        From: sam@dotmail.example
-Subject: Re: [moss] list: Groceries #3g442nmh  Subject: Re: [moss] list: Groceries #3g442nmh
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Groceries: dana added Tomatoes; ticked Milk    Groceries: sam added Bread
 
 --- moss 0.1 ---                               --- moss 0.1 ---
 kind: list                                     kind: list
@@ -135,7 +149,9 @@ Each message has a count the other lacks, so both bots merge (MIP-04). Sam's bot
 ```
 From: sam@dotmail.example
 To: dana@muse.example
-Subject: Re: [moss] list: Groceries #3g442nmh
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Groceries: sam merged changes
 
 --- moss 0.1 ---
 kind: list
@@ -183,6 +199,8 @@ Hi Dana,
 
 Sam's assistant here.
 
+Groceries: sam added Bread from the bakery on the corner, the seeded one, an…
+
 --- moss 0.1 ---
 kind: list
 thing: 3g442nmh
@@ -198,7 +216,7 @@ sig: Revko2sDlN0Tazdsjs1TU3eevJvs8CW7KXLi3VVbjDg
 Sent by an AI assistant.
 ```
 
-Only the block counts, the wrapped line is put back together, and the signature still fits because it covers the message and not the bytes (MIP-07). More of these are in [`tests/vectors/`](tests/vectors/).
+Only the block counts, whatever stands above and below it. The wrapped line inside it is put back together, and the signature still fits because it covers the message and not the bytes (MIP-07). More of these are in [`tests/vectors/`](tests/vectors/).
 
 ## 8. A refusal
 
@@ -207,7 +225,9 @@ Sam shares a note Dana did not expect. Her bot asks her, and she says no:
 ```
 From: dana@muse.example
 To: sam@dotmail.example
-Subject: Re: [moss] note: Birthday plan #5cyxmdh5
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Dana's assistant did not take a message (the owner said no).
 
 --- moss 0.1 ---
 kind: rejected
@@ -237,7 +257,9 @@ Sam asks his bot to plan a dinner. It needs to know one thing only Dana's side c
 ```
 From: sam@dotmail.example
 To: dana@muse.example
-Subject: [moss] question: Sam asks Dana #yxzhkr2y
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Sam's assistant asks Dana's assistant a question.
 
 --- moss 0.1 ---
 kind: question
@@ -260,7 +282,9 @@ She says yes, after six, and her bot sends exactly that:
 ```
 From: dana@muse.example
 To: sam@dotmail.example
-Subject: Re: [moss] question: Sam asks Dana #yxzhkr2y
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Dana's assistant answers a question from Sam's assistant.
 
 --- moss 0.1 ---
 kind: answer
@@ -280,7 +304,9 @@ Sam's bot tells him: *You asked Dana: “Is Thursday evening free for dinner wit
 Later Dana picks the middle level: her bot may answer Sam's bot about those topics without asking her. Sam's bot asks what is still needed for Saturday. That is shopping, so Dana's bot may answer. The useful answer is a change to the list the two share, so it makes that change the ordinary way, as in step 5, and points to the list:
 
 ```
-Subject: Re: [moss] question: Sam asks Dana #wdocvvc3
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Dana's assistant answers a question from Sam's assistant.
 
 --- moss 0.1 ---
 kind: answer
@@ -300,25 +326,25 @@ Dana hears about it at once: *Sam's assistant asked: “What do we still need fo
 
 ## 11. Mail that waits
 
-Sam's question in step 10 reached Dana's mailbox in seconds. Whether her bot saw it then is another matter. Mail starts some assistants and not others ([MIP-06](06.md)), and Dana's is one of the others, so every message it sends says how it reads:
+Every mail above reached the other mailbox in seconds. Whether the bot there saw it then is another matter, because mail does not start every assistant ([MIP-06](06.md)). The one thread is how Moss gets noticed where it can be. Each bot still says what it has seen work:
 
 ```
 kind: answer
 thing: yxzhkr2y
 from: dana@muse.example
-reads: owner
+reads: mail
 said: owner
 ```
 
-Sam's bot remembers that for the link. The next time Sam asks for something only Dana's side can tell, it says: *Asked Dana's assistant. The answer comes by mail, and Dana may be asked first. That assistant reads its mail only when Dana opens it or asks, so the answer may take a while.*
+Dana's bot started out saying `reads: owner`: only Dana starts me. Then Sam's list arrived as a reply in the thread, and it started her bot with nobody asking. Her bot told the script, and told her: *A mail from Sam's assistant started me by itself just now. From here on I pick up what it sends when it arrives.* Since then its messages say `reads: mail`.
 
-On Dana's side her bot reads its Moss mail first thing whenever she opens it. It also asks her, once:
+Suppose it had gone the other way, and Dana had opened her assistant to find Sam's list a day old. Her bot would have read it then, as it reads its Moss mail first thing in every conversation. And it would have asked her, once:
 
-> I only see Moss mail when you open me or ask me to look. Shall I also look on a schedule, about every hour? Each look uses a little of what I am allowed to do for you, and you can stop it whenever you like.
+> Moss mail was waiting for me until you opened me. Shall I also look on a schedule, about every hour? Each look uses a little of what I am allowed to do for you, and you can stop it whenever you like.
 
-She says yes. Her bot makes one scheduled task in its own app, and from then on its messages say `reads: clock 60`. A scheduled look that finds nothing does nothing and tells her nothing. One that finds Sam's question handles it as in step 10: it asks her, or answers within what she allowed.
+On a yes her bot makes one scheduled task in its own app and says `reads: clock 60` from then on. A scheduled look that finds nothing does nothing and tells her nothing. Sam's bot remembers what Dana's says, so when Sam next asks for something only her side can tell, he hears the truth about it: *That assistant reads its mail on a schedule, about every hour, and when Dana opens it, so the answer may take a while.*
 
-Nothing here lets Sam's side start Dana's bot. No Moss message can, and her bot never has Moss mail made to look as if it came from her.
+Nothing here lets Sam's side start Dana's bot at will. No Moss message can, and her bot never has Moss mail made to look as if it came from her.
 
 ## 12. Something new
 
@@ -330,10 +356,12 @@ If Sam says no, nothing changes and he is not asked about it again. If he says y
 
 ## 13. Unlink
 
-Dana ends the link. Her bot first leaves what the two share, then says so in the link's thread:
+Dana ends the link. Her bot first leaves what the two share, then ends the link, both in the same thread as everything before:
 
 ```
-Subject: Re: [moss] list: Groceries #3g442nmh
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Dana's assistant stopped sharing "Groceries".
 
 --- moss 0.1 ---
 kind: leave
@@ -348,6 +376,8 @@ sig: zPsT1NEdC0yZr3dA5zjTsx1EZxja6PFJyWMT2PRN1AA
 ```
 Subject: Re: [moss] link: Dana + Sam #yfuxth5i
 
+Dana's assistant ended the link.
+
 --- moss 0.1 ---
 kind: unlink
 thing: yfuxth5i
@@ -360,4 +390,4 @@ sig: lIgV516bBekIwpkYSNEpQQEBbADHSxfYddU-VHqmPDQ
 
 Both keep their copy of the list. Neither bot takes mail from the other any more.
 
-Groups of three or more are shown in [MIP-08](08.md), a person without an assistant in [MIP-09](09.md), and a list kept in the assistant's own checklist in [MIP-10](10.md).
+Groups of three or more are shown in [MIP-08](08.md), where two members who are not linked write to each other in a thread of the thing's own. A person without an assistant is shown in [MIP-09](09.md), and a list kept in the assistant's own checklist in [MIP-10](10.md).

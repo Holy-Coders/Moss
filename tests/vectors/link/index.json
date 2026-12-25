@@ -31,6 +31,10 @@
    "expect": "ignored",
    "why": "the code is not one this bot made"
   },
+  "07-hello-with-the-invite-line-hidden.txt": {
+   "expect": "ignored",
+   "why": "a mail tool hid the code: nothing can be matched, and nothing is filled in"
+  },
   "06-hello-signature-without-a-key.txt": {
    "expect": "ignored",
    "why": "a signature nothing can check"

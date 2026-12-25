@@ -1,8 +1,8 @@
 # Platforms
 
-What each assistant is known to do with email and with its own checklist, where that is written, what one real thread showed, and what nobody has tried yet. Moss is designed from these facts and must be confirmed against real bots before a release.
+What each assistant is known to do with email and with its own checklist, where that is written, what two real rounds showed, and what nobody has tried yet. Moss is designed from these facts and must be confirmed against real bots before a release.
 
-Read on 2026-12-24. These products change quickly: check the source before relying on a line.
+Read on 2026-12-24 and 2026-12-25. These products change quickly: check the source before relying on a line.
 
 ## What the makers' own pages say
 
@@ -55,13 +55,14 @@ On what starts it. Sources: the help pages on [reminders and scheduled tasks](ht
 - A verified address of the owner's "lets Muse recognise instructions sent from that address as coming from you". No page says what Muse does when mail from anyone else arrives, and none names a way to be told at once: no rule on incoming mail, no webhook, no event stream.
 - Not stated: the shortest interval, whether a scheduled task may read and send Muse's mail, and whether it stops for an approval on each run.
 
-For [MIP-06](06.md) that means: a Muse reads its Moss mail when its owner opens it, and on a scheduled task if its owner agrees. In the real thread it did not start on arriving mail (below).
+No page read says what the real rounds showed (below): mail in a new thread did not start a Muse, and a reply in a thread the Muse had written in did. For [MIP-01](01.md) that means one thread for each link, with everything a reply in it. For [MIP-06](06.md) it means a Muse still reads its Moss mail whenever its owner opens it, and on a scheduled task if mail was left waiting and its owner agrees.
 
 ### GrokBot
 
 Source: [How GrokBot works](https://docs.grok.com/grok-bot/how-grok-bot-works) and [deep links](https://docs.grok.com/grok-bot/deep-links).
 
 - It works in the owner's Gmail, has scheduled routines, and has an "Always allow" for actions.
+- A routine can be started by mail. The page on [routine triggers](https://docs.grok.com/grok-bot/routine-triggers), read on 25 December 2026, lists a Gmail trigger and a Bot email trigger: "Mail arrives from senders you allow." So its owner can name a linked bot's address there. Nobody has tried it with Moss.
 - The pages do not say whether routines may send without an approval.
 - A link can open it with a prompt filled in, up to 1,000 characters.
 
@@ -72,12 +73,25 @@ Not confirmed by the makers. Do not build on these without a test.
 - That a dot can be told to *watch* for mail from someone else.
 - That `https://muse.ai/?prompt=…` opens Muse with a message filled in. The website uses it, and the copy button is the fallback.
 - That Muse runs code in a sandbox.
-- That nothing outside can start a Muse: it has no webhook to call and does not listen to MCP Events, the open way for a server to tell an agent that something happened. Two builders of bridges say so, and both have a scheduled task look instead.
+- That nothing outside can start a Muse: it has no webhook to call and does not listen to MCP Events, the open way for a server to tell an agent that something happened. Two builders of bridges say so, and both have a scheduled task look instead. The second real round found one thing that does start it: a reply in a mail thread it has written in (below).
+- That mail tools for assistants hide one-time codes and passwords in mail before the model sees it. A page about one such tool says so, and it was not checked at its source. The second real round saw a Muse do it to a Moss line (below).
 - That a Muse's scheduled task can run as often as every minute, and that one may wait for an approval on every run.
 - That GrokBot has a webhook that starts a run, and that ChatGPT takes MCP Events by webhook in some modes.
 - That Intelligent UI came with GPT-6 on 7 October 2026, is in every plan, and has no API or SDK for developers.
 
-## What one real thread showed
+## How mail apps keep a thread
+
+Moss leans on what a mail app counts as one thread, so here is what two of them say.
+
+- Gmail: "A conversation breaks off into a new conversation when the subject line changes, or the conversation gets to more than 100 emails." Source: [Gmail help, answer 5900](https://support.google.com/mail/answer/5900). Its [guide for developers](https://developers.google.com/workspace/gmail/api/guides/threads) adds that a reply joins a thread only if the subject matches and the mail refers to the one before.
+- Outlook: "A conversation includes all messages in the same thread with the same subject line." Source: [Outlook help](https://support.microsoft.com/outlook/mail/view-email-messages-by-conversation-in-outlook).
+- Not known: what a Muse's or a Dot's own mailbox counts as a thread, and whether a thread that Gmail broke off after 100 mails still starts a bot that wrote in the first part.
+
+That is why a Moss bot never edits a subject ([MIP-01](01.md)), and why the link's thread begins again under the same subject if a mailbox ever loses it.
+
+## What two real rounds showed
+
+### 24 December 2026
 
 On 24 December 2026 the person who started Moss linked a Dot with a Muse and kept one list in step, with changes going both ways. This is their report. No mail from the round was kept.
 
@@ -88,7 +102,26 @@ On 24 December 2026 the person who started Moss linked a Dot with a Muse and kep
 - **A Muse did not start on Moss mail.** Later the same day, by the same person's report, a question sent to the Muse got no answer until the Muse was told to look. [MIP-06](06.md) now has such a bot read whenever its owner opens it, and on a schedule if they agree. Whether a Dot starts by itself was not recorded.
 - **Not recorded:** whether each assistant ran the script or followed the MIPs by reading, whether the messages were signed, and what each mail service added.
 
-That round used the earlier way of linking, where the invited person sent a link back. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)) have not been run on real bots. Neither have levels ([MIP-12](12.md)), the update check ([MIP-13](13.md)) or a scheduled reading ([MIP-06](06.md)). Of questions ([MIP-11](11.md)), only the report above is known.
+That round used the earlier way of linking, where the invited person sent a link back.
+
+### 25 December 2026
+
+The same person ran a Dot and a Muse again and watched what started the Muse. This is their report. No mail from the round was kept. Moss then still used one thread for each shared thing.
+
+- **Mail in a new thread did not start the Muse.** A first mail from the Dot was filed and nothing happened until the Muse was opened.
+- **A reply in a thread the Muse had begun started it.** It handled that mail with nobody asking.
+- **A new list, sent in a thread the Dot had begun, did not start it.** The Muse had never written in that thread.
+- **Once the Muse had replied in that thread, the Dot's next mail there started it.**
+- **The Muse has no setting that names senders to trust.** None was found in the app.
+- **The Muse hid a line of the block.** It showed a placeholder where the `code` line of a `hello` stood, as it would for a password.
+
+Moss now follows from that: one thread for each link with every mail a reply in it ([MIP-01](01.md)), a bot that has not written in the thread says `hello` back once ([MIP-02](02.md)), the line is called `invite`, and a block with a hidden line is refused in so many words ([MIP-01](01.md)).
+
+What the round does not show: both mails that started the Muse were the first to arrive after the Muse itself had written. Whether a second mail in a row starts it, or a mail in a thread a day old, is not known. Nothing is known about what starts a Dot.
+
+### Not run on real bots yet
+
+The one thread for each link, the `invite` line and the notice for a hidden line. The invite answered by mail ([MIP-02](02.md)) and the checklist of the bot's own ([MIP-10](10.md)). Levels ([MIP-12](12.md)), the update check ([MIP-13](13.md)) and a scheduled reading ([MIP-06](06.md)). Of questions ([MIP-11](11.md)), only the first report above is known.
 
 ## What must still be shown
 
@@ -109,7 +142,9 @@ Before a release, one full round between two different kinds of bot, with the ma
 13. **A question.** When another bot asks something, does each assistant put it to its owner as the script says, or answer from what it knows? Does it decline a question that reads like an order, and change nothing?
 14. **Who they are.** Does each assistant ask its owner once, at linking, who the person is and how much goes without asking, and keep to the answer in later conversations?
 15. **Something new.** Can each assistant fetch `mips.json` and, after a yes, the script and the skill page byte for byte, so the SHA-256 check passes? Does it look about once a week without being told, and never because a mail said so?
-16. **What starts each bot.** Does a Moss mail start each assistant by itself? Where it does not: does the assistant read its Moss mail first thing when its owner opens it, can it make a scheduled task that reads and handles that mail with nobody there, how often may the task run, and does it stop for a tap each time?
+16. **What starts each bot.** Does a reply in the link's thread start each assistant by itself? Does the second mail in a row, before the assistant has written back? Does a mail in a thread that has been quiet for a day? Where it does not start: does the assistant read its Moss mail first thing when its owner opens it, can it make a scheduled task that reads and handles that mail with nobody there, how often may the task run, and does it stop for a tap each time?
+17. **The one thread.** Link two bots and share a list, a note and a question. Does every mail land in one thread in both mailboxes, under one subject? Does each assistant reply in that thread when the script says so, or start a new one? After the invited bot's `hello`, has the inviting bot written in the thread, so that the next mail starts it?
+18. **Hidden lines.** Does each assistant's mail tool show the `invite`, `key` and `sig` lines as sent? Where one is hidden, does the assistant pass the mail on as it got it, and does its owner hear what the script says?
 
 A round with three people, and one with a person on plain email, come after that.
 

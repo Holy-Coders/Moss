@@ -1,0 +1,10 @@
+--- moss 0.1 ---
+kind: hello
+thing: yfuxth5i
+from: dana@muse.example
+invite: [REDACTED]
+key: gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q
+
+sig: VU4RC9hMw7eHzDHQzYOTFUU0M5jdi3MSyuYYWubKKp2
+sig: wsBtwUw3uP3XTauomcyL-vQAhS4gbo8JQ5Zhi0Wd5AQ
+--- end moss ---

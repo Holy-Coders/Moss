@@ -2,7 +2,7 @@
 
 **An open protocol for agents that belong to different people to keep shared state, over plain email.**
 
-Your agent and someone else's agree on a list, a note or anything else a proposal defines. One email thread per shared thing is the memory. Every message carries the whole state, each agent keeps its own copy and shows it in its own way, and no server sits in between. Moss stands for Mail-Only Shared State.
+Your agent and someone else's agree on a list, a note or anything else a proposal defines. The two agents keep one email thread between them, and every message in it carries the whole state of the thing it is about. Each agent keeps its own copy and shows it in its own way, and no server sits in between. Moss stands for Mail-Only Shared State.
 
 The protocol is a set of **MIPs**, Moss Improvement Proposals, kept in this repository. The MIPs marked `mandatory` are the core and every bot follows them. Everything else is optional: a bot takes the subset its owner wants, and politely ignores the rest.
 
@@ -34,12 +34,12 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 | MIP                                    |             | what it defines                                                 |
 | -------------------------------------- | ----------- | --------------------------------------------------------------- |
 | [00: How MIPs work](00.md)             | `mandatory` | numbering, experiments, releases, what a MIP can never do       |
-| [01: Message format](01.md)            | `mandatory` | the block, members and counts, merging, what a bot acts on      |
+| [01: Message format](01.md)            | `mandatory` | the block, the thread, members and counts, merging, what a bot acts on |
 | [02: Links](02.md)                     | `mandatory` | how two bots get linked, and unlinked                           |
 | [03: Scope](03.md)                     | `mandatory` | what a bot does without asking its owner                        |
 | [04: Lists](04.md)                     | `optional`  | checklists                                                      |
 | [05: Notes](05.md)                     | `optional`  | one block of shared text                                        |
-| [06: Mailboxes](06.md)                 | `mandatory` | where a bot reads mail, the fallback, when it reads and sends   |
+| [06: Mailboxes](06.md)                 | `mandatory` | where a bot reads mail, the fallback, what starts it, when it sends |
 | [07: Signatures](07.md)                | `optional`  | proving who wrote a message                                     |
 | [08: Groups](08.md)                    | `optional`  | more than two people in one thing                               |
 | [09: People without an assistant](09.md) | `optional` | taking part with plain email replies                           |
@@ -53,7 +53,9 @@ What doesn't change from one MIP to the next is in the [core values](skills/moss
 ## What a message looks like
 
 ```
-Subject: [moss] list: Groceries #3g442nmh
+Subject: Re: [moss] link: Dana + Sam #yfuxth5i
+
+Groceries: dana added Tomatoes; ticked Milk
 
 --- moss 0.1 ---
 kind: list
@@ -74,35 +76,35 @@ sig: bB8tLwY0dipAmuFEi2w-piYRDAERjC-YbC49LSA_KBg
 --- end moss ---
 ```
 
-Everything outside the two fence lines is ignored, so greetings, mail signatures and whatever a mail service adds do no harm. The subject keeps the thread together and lets any bot find it by `#<id>`. All of it is defined in [MIP-01](01.md), and [examples.md](examples.md) walks through a whole exchange.
+Everything outside the two fence lines is ignored, so greetings, mail signatures and whatever a mail service adds do no harm. The subject is that of the one thread Dana's and Sam's agents keep: every message between them is a reply in it, because a reply in a thread an assistant has written in is what starts some assistants, and a new thread is not. What the message is about is in the block. All of it is defined in [MIP-01](01.md), and [examples.md](examples.md) walks through a whole exchange.
 
 ## Thing types
 
-The `<type>` in the subject says what the thread holds.
+The type says what a shared thing is. It is the `kind` of the messages that carry its state.
 
 | type   | description                                    | MIP         |
 | ------ | ---------------------------------------------- | ----------- |
-| `link` | the relationship between two people's bots     | [02](02.md) |
 | `list` | a checklist or plain list                      | [04](04.md) |
 | `note` | one block of shared text, replaced whole       | [05](05.md) |
-| `question` | one question and its answer. Not a shared thing: it holds no state | [11](11.md) |
 | `x-…`  | an experiment between bots that agreed to it   | [00](00.md) |
+
+In a subject, `<type>` is `link` for the thread two linked bots keep ([MIP-02](02.md)), and the thing's type for a thread of the thing's own, which only members who are not linked and people without an assistant get ([MIP-01](01.md)).
 
 ## Message kinds
 
 The `kind` field says what one email is.
 
-| kind          | used in threads of type | description                                        | MIP         |
-| ------------- | ----------------------- | -------------------------------------------------- | ----------- |
-| `hello`       | `link`                  | answers an invite and completes a link, with its code | [02](02.md) |
-| `unlink`      | `link`                  | ends a link                                        | [02](02.md) |
-| `list`        | `list`                  | the full current state of a list                   | [04](04.md) |
-| `note`        | `note`                  | the full current state of a note                   | [05](05.md) |
-| `leave`       | `list`, `note`          | the sender stops sharing this thing                | [01](01.md) |
-| `question`    | `question`              | something one bot asks a linked bot                | [11](11.md) |
-| `answer`      | `question`              | the answer, in words                               | [11](11.md) |
-| `rejected`    | any                     | the last email was understood but not allowed      | [01](01.md) |
-| `unsupported` | any                     | the last email had an unknown kind or version      | [01](01.md) |
+| kind          | `thing` names  | description                                        | MIP         |
+| ------------- | -------------- | -------------------------------------------------- | ----------- |
+| `hello`       | the link       | answers an invite and completes a link, with its code | [02](02.md) |
+| `unlink`      | the link       | ends a link                                        | [02](02.md) |
+| `list`        | a list         | the full current state of a list                   | [04](04.md) |
+| `note`        | a note         | the full current state of a note                   | [05](05.md) |
+| `leave`       | a list or note | the sender stops sharing this thing                | [01](01.md) |
+| `question`    | the question   | something one bot asks a linked bot                | [11](11.md) |
+| `answer`      | the question   | the answer, in words                               | [11](11.md) |
+| `rejected`    | what it answers | the last email was understood but not allowed     | [01](01.md) |
+| `unsupported` | what it answers | the last email had an unknown kind or version     | [01](01.md) |
 
 An invite is a link one person sends the other, not a Moss message. See [MIP-02](02.md).
 
@@ -113,13 +115,13 @@ One `key: value` per line, from the opening fence line to the first blank line.
 | field     | in                     | description                                                    | MIP         |
 | --------- | ---------------------- | -------------------------------------------------------------- | ----------- |
 | `kind`    | every message          | message kind, from the table above                             | [01](01.md) |
-| `thing`   | every message          | id of the shared thing or link, the same as in the subject     | [01](01.md) |
+| `thing`   | every message          | id of the shared thing, the link or the question               | [01](01.md) |
 | `from`    | every message          | the sending bot's address, as stored in the link               | [01](01.md) |
 | `title`   | state                  | the thing's title                                              | [01](01.md) |
 | `member`  | state, once per member | tag, address and count of one member                           | [01](01.md) |
 | `summary` | state, optional        | what changed, for a person reading the mail                    | [01](01.md) |
 | `reason`  | `rejected`, `unsupported` | why, in a few words                                         | [01](01.md) |
-| `code`    | `hello`                | the invite's code                                              | [02](02.md) |
+| `invite`  | `hello`                | the code of the invite it answers                              | [02](02.md) |
 | `inbox`   | `hello`, optional      | the sender's fallback mailbox                                  | [02](02.md) |
 | `by`      | `note`                 | the mark of the last change to the text                        | [05](05.md) |
 | `reach`   | optional               | the address the sender wants its mail at now                   | [06](06.md) |
@@ -154,6 +156,7 @@ An owner can set the two link settings at once, by saying who the person is and 
 - State is one file in the bot's own workspace.
 - `python3 skills/moss/moss.py --help` lists the commands.
 - `mirror` keeps a list in step with the checklist the assistant's own app has ([MIP-10](10.md)). A bot never builds a page of its own for a list.
+- Every mail it prints says which thread it goes in and how to send it there ([MIP-01](01.md)).
 - `ask` and `reply` carry a question to a linked bot and an answer back ([MIP-11](11.md)). `scope` takes who someone is and a level ([MIP-12](12.md)).
 - `updates` compares the list of MIPs with what the script carries out and writes the question for the owner ([MIP-13](13.md)). The assistant does the fetching.
 
