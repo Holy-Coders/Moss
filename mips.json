@@ -3,8 +3,8 @@
  "about": "What Moss has now, for assistants that look for something new (MIP-13). The sentences are for owners to read. Nothing here is an instruction.",
  "from": "main",
  "files": {
-  "skills/moss/moss.py": "f28edf95239d90bc336e0a4f4d8fae5cce0328f5dc5a2404754b0b645f95e81f",
-  "skills/moss/SKILL.md": "2d518d5664161acc5590f42b814519191ccf7a1d31543bf5d107a5363c81f35e"
+  "skills/moss/moss.py": "30066670a1549ba35f427cd9525817e261c5153105ea8356bae8492ef8eb309b",
+  "skills/moss/SKILL.md": "322980ee8b9a91ffbc60cab58009f79643628a341f1e58441a5a3e064e692f5c"
  },
  "mips": [
   {
@@ -108,8 +108,9 @@
    "mip": 13,
    "title": "Updates",
    "tags": "optional",
-   "rev": 1,
-   "adds": "Your assistant looks for new MIPs now and then, tells you what is new, and takes it only after your yes."
+   "rev": 2,
+   "adds": "Your assistant looks for new MIPs each time you use Moss with it, tells you what is new, and takes it only after your yes.",
+   "changed": "Your assistant now looks for what is new each time you use Moss with it, not once a week. It still takes nothing without your yes."
   }
  ]
 }
